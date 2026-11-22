@@ -1,4 +1,5 @@
 #include <atomic>
+#include <cmath>
 #include <memory>
 #include <string>
 
@@ -12,6 +13,34 @@
 
 namespace ugvcar_navigation2
 {
+
+class HasDynamicPath : public BT::ConditionNode
+{
+public:
+  HasDynamicPath(const std::string & name, const BT::NodeConfiguration & config)
+  : BT::ConditionNode(name, config) {}
+
+  static BT::PortsList providedPorts()
+  {
+    return {BT::InputPort<nav_msgs::msg::Path>("path"),
+      BT::InputPort<geometry_msgs::msg::PoseStamped>("goal")};
+  }
+
+  BT::NodeStatus tick() override
+  {
+    nav_msgs::msg::Path path;
+    geometry_msgs::msg::PoseStamped goal;
+    if (!getInput("path", path) || path.poses.empty() || path.header.frame_id.empty() ||
+      !getInput("goal", goal) || path.header.frame_id != goal.header.frame_id)
+    {
+      return BT::NodeStatus::FAILURE;
+    }
+    const auto & end = path.poses.back().pose.position;
+    // A retained path must belong to this goal, not a preceding delivery leg.
+    return std::hypot(end.x - goal.pose.position.x, end.y - goal.pose.position.y) <= 0.5 ?
+           BT::NodeStatus::SUCCESS : BT::NodeStatus::FAILURE;
+  }
+};
 
 class SelectStableDynamicPath : public BT::SyncActionNode
 {
@@ -152,6 +181,7 @@ private:
 
 BT_REGISTER_NODES(factory)
 {
+  factory.registerNodeType<ugvcar_navigation2::HasDynamicPath>("HasDynamicPath");
   factory.registerNodeType<ugvcar_navigation2::SelectStableDynamicPath>(
     "SelectStableDynamicPath");
   factory.registerNodeType<ugvcar_navigation2::DynamicObstacleChangedCondition>(

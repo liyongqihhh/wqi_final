@@ -91,6 +91,7 @@ void PredictiveCollisionCritic::onInit()
 void PredictiveCollisionCritic::reset()
 {
   motion_preference_active_ = false;
+  reference_path_.clear();
   prepared_obstacles_.clear();
   evaluations_.clear();
 }
@@ -102,8 +103,8 @@ bool PredictiveCollisionCritic::prepare(
   const nav_2d_msgs::msg::Path2D & global_plan)
 {
   current_pose_ = pose;
-  current_goal_ = goal;
   reference_path_.clear();
+  reference_path_.reserve(global_plan.poses.size());
   for (const auto & point : global_plan.poses) {
     reference_path_.push_back(TimedPoint2D{point.x, point.y, 0.0});
   }
@@ -240,7 +241,8 @@ void PredictiveCollisionCritic::debrief(
   stream << ";motion_preference_active=" << (motion_preference_active_ ? "true" : "false");
   stream << ";progress_reference=local_path";
   if (selected) {
-    stream << ";selected_goal_progress_speed=" << selected->goal_progress_speed;
+    stream << ";selected_path_progress_speed=" << selected->path_progress_speed;
+    stream << ";selected_goal_progress_speed=" << selected->path_progress_speed;
     stream << ";selected_collision_exposure=" << selected->collision_exposure;
   }
   status.data = stream.str();

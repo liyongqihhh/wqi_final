@@ -9,6 +9,20 @@
 using ugvcar_navigation2::MovingCircle2D;
 using ugvcar_navigation2::TimedPoint2D;
 
+TEST(PredictiveCollisionModel, CollisionFreeDetourIsPreferredToSpinning)
+{
+  const std::vector<TimedPoint2D> road{{0, 0, 0}, {-4, 0, 0}, {-4, 4, 0}, {4, 4, 0}, {4, 0, 0}};
+  const ugvcar_navigation2::PredictiveCollisionResult safe{};
+  const double advance = ugvcar_navigation2::pathAlignedProgressSpeed(
+    road, {0, 0, 0}, {-1.2, 0, 3}, 3);
+  const double rotation = ugvcar_navigation2::pathAlignedProgressSpeed(
+    road, {0, 0, 0}, {0, 0, 3}, 3);
+  EXPECT_DOUBLE_EQ(rotation, 0.0);
+  EXPECT_LT(
+    ugvcar_navigation2::collisionFreeMotionPenalty(safe, advance, .05, .00025),
+    ugvcar_navigation2::collisionFreeMotionPenalty(safe, rotation, .05, .00025));
+}
+
 TEST(PredictiveCollisionModel, RoadProgressMayInitiallyMoveAwayFromBuilding)
 {
   const std::vector<TimedPoint2D> road{{0, 0, 0}, {-5, 0, 0}, {-5, 8, 0}, {2, 8, 0}};

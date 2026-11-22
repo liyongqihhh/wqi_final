@@ -1,0 +1,5 @@
+<library path="ugvcar_prediction_layer">
+  <class type="ugvcar_navigation2::PredictionLayer" base_class_type="nav2_costmap_2d::Layer">
+    <description>Replace dynamic prediction occupancy on each complete sensor snapshot.</description>
+  </class>
+</library>

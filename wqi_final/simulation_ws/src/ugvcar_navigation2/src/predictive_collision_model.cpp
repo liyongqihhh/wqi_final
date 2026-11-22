@@ -273,7 +273,7 @@ double collisionFreeMotionPenalty(
   if (std::isfinite(result.earliest_collision_time)) {
     return 0.0;
   }
-  // The caller supplies signed goal-progress speed, not wheel/body speed.
+  // The caller supplies signed route-progress speed, not wheel/body speed.
   // Circling or moving away must not receive a progress reward.
   return weight * (1.0 - std::clamp(progress_speed / minimum_speed, 0.0, 1.0));
 }

@@ -15,7 +15,7 @@ if [[ "${1:-}" == "--install-system-deps" ]]; then
   sudo apt-get install -y \
     build-essential cmake curl git ninja-build python3-dev python3-pip \
     python3-venv protobuf-compiler libeigen3-dev libopencv-dev \
-    libgazebo11-dev ros-humble-gazebo-ros-pkgs
+    libgazebo-dev ros-humble-gazebo-ros-pkgs
 fi
 
 mkdir -p "${px4_root}" "${ros_src}"
@@ -58,6 +58,7 @@ else
 fi
 make -C "${px4_dir}" -j"${jobs}" px4_sitl_default
 cmake -S "${gazebo_dir}" \
+  -G Ninja \
   -B "${px4_dir}/build/px4_sitl_default/build_gazebo-classic" \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo \
   -DCMAKE_PROJECT_INCLUDE="${script_dir}/px4_gazebo_options.cmake" \

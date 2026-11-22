@@ -17,6 +17,7 @@
               <Inverter>
                 <GlobalUpdatedGoal/>
               </Inverter>
+              <HasDynamicPath path="{path}" goal="{goal}"/>
               <TruncatePathLocal input_path="{path}" output_path="{validation_path}" distance_forward="1000.0" distance_backward="0.0"/>
               <IsPathValid path="{validation_path}"/>
               <SetBlackboard output_key="current_path_valid" value="true"/>
@@ -34,7 +35,7 @@
             <!-- Dynamic occupancy can temporarily cover the exact goal. Keep
                  the previous controller path alive while D* Lite retries;
                  Predictive DWA and the measured local scan remain active. -->
-            <AlwaysSuccess/>
+            <HasDynamicPath path="{path}" goal="{goal}"/>
           </Fallback>
         </RateController>
         <RecoveryNode number_of_retries="1" name="RecoveryFollowDynamicPath">
@@ -43,7 +44,8 @@
             <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
             <ClearEntireCostmap name="ClearGlobalCostmap-Controller" service_name="global_costmap/clear_entirely_global_costmap"/>
             <Wait name="WaitForFreshScans" wait_duration="0.5"/>
-            <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+            <ComputePathToPose goal="{goal}" path="{candidate_path}" planner_id="GridBased"/>
+            <SelectStableDynamicPath candidate="{candidate_path}" current="{path}" current_valid="false" selected="{path}"/>
           </Sequence>
         </RecoveryNode>
       </PipelineSequence>

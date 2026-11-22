@@ -29,12 +29,14 @@ def gazebo_exited(event, context):
 
 
 def rviz_environment(driver):
-    """Keep the VM graphics workaround local to the RViz process."""
+    """Allow GPU selection from the parent shell or local software fallbacks."""
+    if driver == "hardware":
+        return {}
     if driver == "softpipe":
         return {"GALLIUM_DRIVER":"softpipe","DRAW_USE_LLVM":"0"}
     if driver == "llvmpipe":
         return {"GALLIUM_DRIVER":"llvmpipe"}
-    raise ValueError("rviz_render_driver must be softpipe or llvmpipe")
+    raise ValueError("rviz_render_driver must be hardware, softpipe or llvmpipe")
 
 
 def prepare(context):
@@ -183,7 +185,7 @@ def prepare(context):
         scenario_file=generated/"regional_obstacles.yaml"
         scenario_file.write_text(yaml.safe_dump(traffic_config(layout,
             ground_reference_speed=.70 if fast else .40,motion_mode=value("obstacle_motion"))))
-        # Gated models stage outside corridors while robots/navigation load.
+        # Random traffic starts on insertion; route mode retains encounter gates.
         traffic_actions.append(include(share("campus_dynamic_obstacles")/"launch/dynamic_obstacles.launch.py",
             {"config_file":str(scenario_file),"density":density,"random_seed":value("obstacle_seed")}))
     nav_stages=[]
@@ -329,7 +331,7 @@ def generate_launch_description():
         DeclareLaunchArgument("gui",default_value="true"),DeclareLaunchArgument("rviz",default_value="true"),
         DeclareLaunchArgument("execution_profile",default_value="stable",choices=["stable","fast_test"]),
         DeclareLaunchArgument("fast_physics_rate",default_value="250",choices=["250","500"]),
-        DeclareLaunchArgument("rviz_render_driver",default_value="softpipe",choices=["softpipe","llvmpipe"]),
+        DeclareLaunchArgument("rviz_render_driver",default_value="softpipe",choices=["hardware","softpipe","llvmpipe"]),
         DeclareLaunchArgument("rviz_config",default_value=""),
         DeclareLaunchArgument("vehicle",default_value="all",choices=["all","ugv_00","ugv_01","ugv_02","ugv_03"]),
         DeclareLaunchArgument("start_mission_manager",default_value="true"),
@@ -352,7 +354,6 @@ def generate_launch_description():
         DeclareLaunchArgument("visualize_sensor_rays",default_value="false"),
         DeclareLaunchArgument("px4_autopilot_dir",default_value=EnvironmentVariable("PX4_AUTOPILOT_DIR",
             default_value="/home/wqi/design_final_artifacts/px4/PX4-Autopilot")),
-        SetEnvironmentVariable("LIBGL_ALWAYS_SOFTWARE","1"),
         SetEnvironmentVariable("RMW_IMPLEMENTATION",LaunchConfiguration("rmw_implementation")),
         SetEnvironmentVariable("LP_NUM_THREADS",EnvironmentVariable("LP_NUM_THREADS",default_value="2")),
         SetEnvironmentVariable("GAZEBO_PLUGIN_PATH",[px4,"/build/px4_sitl_default/build_gazebo-classic:",

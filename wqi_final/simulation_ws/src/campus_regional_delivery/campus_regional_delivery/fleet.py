@@ -74,12 +74,24 @@ def fleet_parameters(original, navigation_share, namespace, peers, map_resolutio
     global_["inflation_layer"]["inflation_radius"] = max(
         global_["inflation_layer"]["inflation_radius"], global_["robot_radius"] + padding)
     if dynamic:
-        # Match navigation envelopes; the Gazebo collision body is unchanged.
+        # Prediction clouds describe the complete current occupancy. A regular
+        # ObstacleLayer accumulates old forecast points until a laser ray can
+        # clear them, leaving phantom walls and trapping the planning start.
+        global_["obstacle_layer"]["observation_sources"] = "scan"
+        global_["plugins"].insert(global_["plugins"].index("inflation_layer"), "prediction_layer")
+        global_["prediction_layer"] = {
+            "plugin": "ugvcar_navigation2::PredictionLayer",
+            "topic": f"/{namespace}/points_dynamic_predictions", "timeout": .75}
+        # The global inflation radius includes coarse-grid padding. The road
+        # footprint already includes intersecting cells plus tracking margin;
+        # using the padded radius again can strand a locally safe shoulder pose
+        # beyond the planner's 0.6 m start tolerance.
+        data["planner_server"]["ros__parameters"]["GridBased"]["road_footprint_radius"] = local["robot_radius"]
+        # Match the costmap envelopes while retaining the physical road footprint above.
         local["robot_radius"] = global_["robot_radius"]
         local["inflation_layer"]["inflation_radius"] = max(
             local["inflation_layer"]["inflation_radius"], local["robot_radius"]+.10)
-        # Preserve physical envelope/speed. Measured occupancy, not future
-        # collision strips, belongs to the global grid; DWB owns TTC scoring.
+        # The global grid uses current occupancy; DWB scores time to collision.
         global_["update_frequency"],global_["publish_frequency"]=5.,2.
         global_["track_unknown_space"]=False
         for params in (local,global_):

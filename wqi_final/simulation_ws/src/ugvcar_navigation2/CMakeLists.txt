@@ -22,9 +22,11 @@ find_package(nav_msgs REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
+find_package(sensor_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
+find_package(tf2_ros REQUIRED)
 find_package(ugvcar_navigation2_interfaces REQUIRED)
 
 add_executable(managed_filter_info_server src/managed_filter_info_server.cpp)
@@ -108,6 +110,14 @@ pluginlib_export_plugin_description_file(
 add_library(nav2_dynamic_obstacle_cleared_condition_bt_node SHARED
   src/dynamic_obstacle_cleared_condition.cpp
 )
+
+add_library(ugvcar_prediction_layer SHARED src/prediction_layer.cpp)
+target_include_directories(ugvcar_prediction_layer PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>)
+ament_target_dependencies(ugvcar_prediction_layer
+  geometry_msgs nav2_costmap_2d nav2_util pluginlib rclcpp sensor_msgs tf2 tf2_geometry_msgs tf2_ros)
+pluginlib_export_plugin_description_file(nav2_costmap_2d prediction_layer_plugin.xml)
 target_compile_definitions(
   nav2_dynamic_obstacle_cleared_condition_bt_node
   PRIVATE BT_PLUGIN_EXPORT
@@ -145,6 +155,15 @@ if(BUILD_TESTING)
   ament_add_gtest(test_dstar_lite test/test_dstar_lite.cpp)
   target_link_libraries(test_dstar_lite ugvcar_navigation_algorithms)
   target_include_directories(test_dstar_lite PRIVATE include)
+  ament_add_gtest(test_prediction_layer test/test_prediction_layer.cpp)
+  target_link_libraries(test_prediction_layer ugvcar_prediction_layer ugvcar_navigation_algorithms)
+  ament_target_dependencies(test_prediction_layer nav2_costmap_2d nav2_util sensor_msgs)
+  ament_add_gtest(test_dynamic_navigation_tree test/test_dynamic_navigation_tree.cpp)
+  ament_target_dependencies(test_dynamic_navigation_tree behaviortree_cpp_v3 nav_msgs)
+  target_compile_definitions(test_dynamic_navigation_tree PRIVATE
+    BT_TEST_PLUGIN="$<TARGET_FILE:nav2_dynamic_obstacle_cleared_condition_bt_node>"
+    BT_TEST_XML="${CMAKE_CURRENT_SOURCE_DIR}/behavior_trees/navigate_to_pose_dynamic_replanning.xml")
+  add_dependencies(test_dynamic_navigation_tree nav2_dynamic_obstacle_cleared_condition_bt_node)
   ament_add_gtest(test_dynamic_path_policy test/test_dynamic_path_policy.cpp)
   target_link_libraries(test_dynamic_path_policy ugvcar_navigation_algorithms)
   ament_add_gtest(test_road_footprint_model test/test_road_footprint_model.cpp)
@@ -182,6 +201,7 @@ install(PROGRAMS
 )
 
 install(TARGETS
+  ugvcar_prediction_layer
   nav2_dynamic_obstacle_cleared_condition_bt_node
   ugvcar_navigation_algorithms
   ugvcar_dstar_lite_planner

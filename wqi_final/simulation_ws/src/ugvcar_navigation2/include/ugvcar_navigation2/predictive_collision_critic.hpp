@@ -38,7 +38,7 @@ private:
     double angular_velocity{0.0};
     double collision_time{std::numeric_limits<double>::infinity()};
     double minimum_clearance{std::numeric_limits<double>::infinity()};
-    double goal_progress_speed{0.0};
+    double path_progress_speed{0.0};
     double collision_exposure{0.0};
   };
 
@@ -54,7 +54,6 @@ private:
   std::vector<MovingCircle2D> prepared_obstacles_;
   std::vector<CandidateEvaluation> evaluations_;
   geometry_msgs::msg::Pose2D current_pose_;
-  geometry_msgs::msg::Pose2D current_goal_;
   std::vector<TimedPoint2D> reference_path_;
   rclcpp::Subscription<
     ugvcar_navigation2_interfaces::msg::DynamicObstacleArray>::SharedPtr

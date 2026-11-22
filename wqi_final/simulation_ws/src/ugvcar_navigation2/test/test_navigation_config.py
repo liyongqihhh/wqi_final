@@ -74,11 +74,13 @@ def test_dynamic_behavior_tree_refreshes_route_on_threat_state_change():
     assert conditional.attrib["name"] == "ComputeWhenDynamicPathChanges"
     assert conditional.find(".//ComputePathToPose") is not None
     assert conditional.find(".//IsPathValid") is not None
-    assert conditional.find("./AlwaysSuccess") is not None
+    assert conditional.find("./HasDynamicPath") is not None
+    assert conditional.find("./AlwaysSuccess") is None
+    assert root.find(".//ReactiveSequence/HasDynamicPath") is not None
 
     computes = root.findall(".//ComputePathToPose")
     assert len(computes) == 2
-    assert [node.attrib["path"] for node in computes] == ["{candidate_path}", "{path}"]
+    assert [node.attrib["path"] for node in computes] == ["{candidate_path}"] * 2
     controller_recovery = root.find(
         ".//Sequence[@name='RefreshAndReplan']"
     )
@@ -88,6 +90,7 @@ def test_dynamic_behavior_tree_refreshes_route_on_threat_state_change():
         "ClearEntireCostmap",
         "Wait",
         "ComputePathToPose",
+        "SelectStableDynamicPath",
     ]
     assert root.find(".//Spin") is None
     assert root.find(".//BackUp") is None
@@ -381,7 +384,7 @@ def test_stage_six_selects_sensor_driven_dynamic_replanning():
         / "navigate_to_pose_dynamic_replanning.xml"
     ).read_text(encoding="utf-8")
     assert '<RateController hz="1.0"' in dynamic_bt
-    assert "<AlwaysSuccess/>" in dynamic_bt
+    assert '<HasDynamicPath path="{path}" goal="{goal}"/>' in dynamic_bt
     assert "ClearGlobalCostmap-Context" not in dynamic_bt
 
     cooperative_launch = (

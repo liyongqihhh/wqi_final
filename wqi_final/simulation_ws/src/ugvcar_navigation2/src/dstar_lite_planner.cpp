@@ -51,6 +51,8 @@ void DStarLitePlanner::configure(
     node, prefix + "max_expansions", rclcpp::ParameterValue(1000000));
   nav2_util::declare_parameter_if_not_declared(
     node, prefix + "road_boundary_margin", rclcpp::ParameterValue(0.15));
+  nav2_util::declare_parameter_if_not_declared(
+    node, prefix + "road_footprint_radius", rclcpp::ParameterValue(0.0));
   node->get_parameter(prefix + "tolerance", tolerance_);
   node->get_parameter(prefix + "start_tolerance", start_tolerance_);
   node->get_parameter(prefix + "lethal_cost", lethal_cost_);
@@ -75,8 +77,14 @@ void DStarLitePlanner::configure(
   }
   double configured_radius = 0.0;
   costmap_ros_->get_parameter("robot_radius", configured_radius);
-  road_radius_ = std::max(
-    configured_radius, costmap_ros_->getLayeredCostmap()->getCircumscribedRadius()) + road_margin;
+  double physical_road_radius = 0.0;
+  node->get_parameter(prefix + "road_footprint_radius", physical_road_radius);
+  if (!std::isfinite(physical_road_radius) || physical_road_radius < 0.0) {
+    throw nav2_core::PlannerException("Invalid road footprint radius");
+  }
+  road_radius_ = (physical_road_radius > 0.0 ? physical_road_radius : std::max(
+      configured_radius,
+      costmap_ros_->getLayeredCostmap()->getCircumscribedRadius())) + road_margin;
   RCLCPP_INFO(
     node->get_logger(), "D* Lite road footprint radius %.3f m (tracking margin %.3f m)",
     road_radius_, road_margin);
@@ -157,14 +165,21 @@ nav_msgs::msg::Path DStarLitePlanner::createPlan(
   const auto * raw_costs = costmap_->getCharMap();
   std::vector<std::uint8_t> costs(
     raw_costs, raw_costs + static_cast<std::size_t>(width_) * height_);
+  const auto observed_start_cost = costs[requested_start_cell];
   // Search a consistent snapshot without blocking incoming obstacle updates.
   lock.unlock();
   applyRoadFootprint(costs);
   const auto effective_start = findTraversableCell(
     start_x, start_y, start_tolerance_, costs);
   if (!effective_start.has_value()) {
-    throw nav2_core::PlannerException(
-            "D* Lite found no traversable cell within start tolerance");
+    std::ostringstream reason;
+    reason << "D* Lite found no traversable cell within start tolerance"
+           << " (x=" << start.pose.position.x << ", y=" << start.pose.position.y
+           << ", observed_cost=" << static_cast<int>(observed_start_cost)
+           << ", road_footprint_allowed=" <<
+      (road_allowed_[requested_start_cell] ? "true" : "false")
+           << ", tolerance=" << start_tolerance_ << ")";
+    throw nav2_core::PlannerException(reason.str());
   }
   const auto effective_goal = findGoalCell(goal_x, goal_y, costs);
   if (!effective_goal.has_value()) {
@@ -238,7 +253,7 @@ std::optional<std::size_t> DStarLitePlanner::findTraversableCell(
       }
       const double distance = resolution_ * std::hypot(dx, dy);
       if (
-        distance <= tolerance && distance < best_distance &&
+        distance <= tolerance + 1.0e-6 * resolution_ && distance < best_distance &&
         costIsTraversable(costs[static_cast<std::size_t>(y) * width_ + x]))
       {
         best_distance = distance;
