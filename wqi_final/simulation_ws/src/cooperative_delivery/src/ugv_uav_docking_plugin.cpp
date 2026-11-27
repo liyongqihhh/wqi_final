@@ -246,7 +246,12 @@ private:
 
     const auto model_to_link =
       uav_model_->WorldPose().Inverse() * current_link_pose;
-    uav_model_->SetWorldPose(target_link_pose * model_to_link.Inverse());
+    // Center the settled aircraft on the deck before locking its relative pose.
+    // An instantaneous attitude change would bypass the IMU and leave PX4's
+    // heading estimate inconsistent with the aircraft at the next takeoff.
+    const ignition::math::Pose3d capture_link_pose(
+      target_link_pose.Pos(), current_link_pose.Rot());
+    uav_model_->SetWorldPose(capture_link_pose * model_to_link.Inverse());
     uav_model_->SetLinearVel(ignition::math::Vector3d::Zero);
     uav_model_->SetAngularVel(ignition::math::Vector3d::Zero);
 

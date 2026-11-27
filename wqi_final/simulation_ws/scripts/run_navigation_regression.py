@@ -24,9 +24,10 @@ GOAL = dict(targets=["laboratory", "dormitory_2"], target_floors=[3, 8],
             payload_masses_kg=[0.30, 0.30], return_home=True)
 
 
-def launch_command(gui=False, rviz=False):
+def launch_command(gui=False, rviz=False, rviz_render_driver="softpipe"):
     return ["ros2", "launch", "campus_regional_delivery", "regional_campus.launch.py",
-            f"gui:={str(gui).lower()}", f"rviz:={str(rviz).lower()}", "vehicle:=all",
+            f"gui:={str(gui).lower()}", f"rviz:={str(rviz).lower()}",
+            f"rviz_render_driver:={rviz_render_driver}", "vehicle:=all",
             "delivery_mode:=cooperative", "enable_energy_constraints:=true",
             "enable_dynamic_obstacles:=true", "obstacle_density:=extreme",
             "obstacle_seed:=42", "obstacle_motion:=random"]
@@ -89,13 +90,17 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--gui", action="store_true")
     parser.add_argument("--rviz", action="store_true")
+    parser.add_argument("--rviz-render-driver", choices=("hardware", "softpipe", "llvmpipe"),
+                        default="softpipe")
+    parser.add_argument("--keep-scene", action="store_true",
+                        help="Leave the scene open for inspection after a terminal mission result.")
     parser.add_argument("--run-dir", type=Path)
     parser.add_argument("--startup-timeout", type=float, default=1200)
     parser.add_argument("--mission-timeout", type=float, default=7200)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--preflight-only", action="store_true")
     args = parser.parse_args(argv)
-    command = launch_command(args.gui, args.rviz)
+    command = launch_command(args.gui, args.rviz, args.rviz_render_driver)
     if args.dry_run:
         print(json.dumps(dict(command=command, goal=GOAL), ensure_ascii=False, indent=2))
         return 0
@@ -389,7 +394,11 @@ def main(argv=None):
                     log("recovery_not_confirmed", carrier=samples.get("carrier",("",0))[0])
             except Exception as error:
                 log("cancellation_error", error=str(error))
-        if process is not None and process.poll() is None:
+        if (process is not None and process.poll() is None and args.keep_scene
+                and state["stage"] == "FINISHED"):
+            state["scene_kept_open"] = True
+            log("scene_kept_open", launch_pid=process.pid)
+        elif process is not None and process.poll() is None:
             os.killpg(process.pid, signal.SIGINT)
             try:
                 process.wait(timeout=65)
