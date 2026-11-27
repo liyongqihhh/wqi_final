@@ -4,4 +4,7 @@ log/
 *.pyc
 __pycache__/
 .pytest_cache/
+/analysis_logs/
+/symlink_install_manifest.txt
+*.backup
 

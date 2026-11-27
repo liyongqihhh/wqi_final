@@ -14,12 +14,13 @@ VS Code 菜单“终端 → 新建终端”，或按 Ctrl+` 打开集成终端�
 
 ```bash
 cd /home/wqi/design_final/wqi_final/simulation_ws
+source ./workspace_paths.bash
 
 # 每次新测试执行这一段，生成独立目录。
 export RUN_ID="$(TZ=Asia/Shanghai date +%Y%m%d_%H%M%S)_lab3_dorm2_8_extreme"
-export RUN_DIR="$PWD/experiment_results/$RUN_ID"
+export RUN_DIR="$WQI_EXPERIMENT_RESULTS_DIR/$RUN_ID"
 mkdir -p "$RUN_DIR"
-printf '%s\n' "$RUN_DIR" > experiment_results/current_manual_run.txt
+printf '%s\n' "$RUN_DIR" > "$WQI_EXPERIMENT_RESULTS_DIR/current_manual_run.txt"
 
 # 保存启动时的源码版本与本地修改。
 git rev-parse HEAD > "$RUN_DIR/source_commit.txt"
@@ -110,7 +111,7 @@ source ./setup_workspace.bash
 
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 export ROS_DOMAIN_ID=0
-export RUN_DIR="$(cat experiment_results/current_manual_run.txt)"
+export RUN_DIR="$(cat "$WQI_EXPERIMENT_RESULTS_DIR/current_manual_run.txt")"
 export ROS_LOG_DIR="$RUN_DIR/ros_logs"
 set -o pipefail
 
@@ -258,7 +259,7 @@ cd /home/wqi/design_final/wqi_final/simulation_ws
 source ./setup_workspace.bash
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 export ROS_DOMAIN_ID=0
-export RUN_DIR="$(cat experiment_results/current_manual_run.txt)"
+export RUN_DIR="$(cat "$WQI_EXPERIMENT_RESULTS_DIR/current_manual_run.txt")"
 export ROS_LOG_DIR="$RUN_DIR/ros_logs"
 
 ros2 service call \
@@ -295,7 +296,7 @@ ros2 topic echo /uav/docked_carrier std_msgs/msg/String \
 ```bash
 cd /home/wqi/design_final/wqi_final/simulation_ws
 source ./setup_workspace.bash
-export RUN_DIR="$(cat experiment_results/current_manual_run.txt)"
+export RUN_DIR="$(cat "$WQI_EXPERIMENT_RESULTS_DIR/current_manual_run.txt")"
 ```
 
 下面从本轮启动日志提取运行配置目录和 PX4 飞行日志路径，复制到本轮目录。
@@ -340,8 +341,8 @@ PY
 再压缩并生成校验文件：
 
 ```bash
-mkdir -p experiment_results/archives
-ARCHIVE="$PWD/experiment_results/archives/$(basename "$RUN_DIR").tar.gz"
+mkdir -p "$WQI_EXPERIMENT_RESULTS_DIR/archives"
+ARCHIVE="$WQI_EXPERIMENT_RESULTS_DIR/archives/$(basename "$RUN_DIR").tar.gz"
 
 tar -czf "$ARCHIVE" \
   -C "$(dirname "$RUN_DIR")" \
@@ -351,7 +352,8 @@ sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
 ls -lh "$ARCHIVE" "$ARCHIVE.sha256"
 ```
 
-保留原始目录和压缩包。目录位于工作空间的 experiment_results 中，不会像 /tmp 一样随重启清理。
+保留原始目录和压缩包。实验目录默认是仓库外的 `~/design_final_artifacts/experiment_results/`，
+也可在加载工作空间前设置 `WQI_EXPERIMENT_RESULTS_DIR`。
 未解锁的测试可能没有 PX4 .ulg；simulation.log、mission.log 和 ros_logs 仍应保留。
 下次新测试从第一步创建新的 RUN_ID/RUN_DIR；不要把多轮日志写入同一目录。
 

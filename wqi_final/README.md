@@ -452,10 +452,11 @@ wqi_final/
 克隆为 `~/design_final`，这样目录结构与本文后续命令保持一致：
 
 ```bash
-git clone https://github.com/liyongqihhh/wqi_final.git ~/design_final
+git clone --recurse-submodules https://github.com/liyongqihhh/wqi_final.git ~/design_final
 cd ~/design_final/wqi_final/simulation_ws
 source /opt/ros/humble/setup.bash
-rosdep install --from-paths src --ignore-src -r -y
+rosdep install --from-paths src ../third_party/px4_msgs --ignore-src -r -y
+bash ./setup_px4_backend.sh --install-system-deps
 bash ./build_workspace.sh
 source ./setup_workspace.bash
 bash ./test_workspace.sh --event-handlers console_cohesion+
@@ -464,10 +465,15 @@ bash ./test_workspace.sh --event-handlers console_cohesion+
 编译和测试通过后，可先进行无图形界面的联合仿真检查：
 
 ```bash
-ros2 launch cooperative_delivery cooperative_delivery.launch.py \
-  gui:=false rviz:=false \
-  enable_energy_constraints:=false enable_dynamic_obstacles:=false
+ros2 launch campus_regional_delivery regional_campus.launch.py \
+  gui:=false rviz:=false vehicle:=all delivery_mode:=cooperative \
+  enable_energy_constraints:=true enable_dynamic_obstacles:=true \
+  obstacle_density:=extreme obstacle_seed:=42 obstacle_motion:=random
 ```
+
+首次启动成功后，按 Ctrl+C 结束检查。完整的双目的地自动测试由
+`bash ./run_navigation_regression.sh` 启动。图形界面和手动发单参见
+[手动测试流程](simulation_ws/MANUAL_TEST_GUIDE.md)。
 
 仓库只保存 `simulation_ws/src/` 源码、配置、地图、脚本和文档。编译产物默认
 写入 Git 仓库同级目录，克隆后的结构如下：
@@ -558,8 +564,8 @@ source ./setup_workspace.bash
 ```
 
 如果系统依赖已经安装，可省略 `--install-system-deps`。第一次下载和编译耗时较长，
-并需要约数 GB 可用磁盘空间。安装脚本固定使用 PX4 `v1.16.0`、`px4_msgs v1.16.0`
-和 Micro XRCE DDS Agent `v2.4.2`，避免消息版本不一致。
+并需要数 GB 可用磁盘空间。PX4、`px4_msgs` 和 Micro XRCE DDS Agent 的精确版本由
+仓库记录的 Git 子模块提交固定，可用 `git submodule status` 核对。
 
 独立启动 PX4 UAV：
 
@@ -593,6 +599,10 @@ ros2 topic echo /fmu/out/vehicle_status_v1 --once
 `bash ./build_workspace.sh` 编译，用 `source ./setup_workspace.bash` 加载外部安装环境；
 不要再执行 `source install/setup.bash`。构建和环境脚本禁用自动 Python 字节码写入，
 避免源码目录重新出现 `__pycache__`。
+
+自动回归和[手动测试](simulation_ws/MANUAL_TEST_GUIDE.md)默认将实验记录写入
+`$WQI_BUILD_ROOT/experiment_results/`。如需更换日志目录，在加载工作空间前设置
+`WQI_EXPERIMENT_RESULTS_DIR`。
 
 2026-10-12 已删除重复旧构建、停用 SJTU 产物、Python 缓存和 `.o` 编译中间文件。
 当前外部运行库、PX4 固件、源码、Git 元数据及实验数据保留，因此无需为了启动

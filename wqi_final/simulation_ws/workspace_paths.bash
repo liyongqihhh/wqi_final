@@ -23,5 +23,6 @@ _wqi_default_build_root="$(dirname -- "${WQI_REPOSITORY_ROOT}")/$(
   basename -- "${WQI_REPOSITORY_ROOT}"
 )_artifacts"
 export WQI_BUILD_ROOT="${WQI_BUILD_ROOT:-${_wqi_default_build_root}}"
+export WQI_EXPERIMENT_RESULTS_DIR="${WQI_EXPERIMENT_RESULTS_DIR:-${WQI_BUILD_ROOT}/experiment_results}"
 
 unset _wqi_paths_script_dir _wqi_git_root _wqi_default_build_root

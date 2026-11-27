@@ -11,7 +11,7 @@
 - 环境：Ubuntu 22.04、ROS2 Humble、Gazebo Classic、VirtualBox
 - 源码修改范围：`simulation_ws/src/`
 - 设计文档允许写入：`docs/`
-- 实验结果允许写入：`simulation_ws/experiment_results/`
+- 实验结果允许写入：`$WQI_EXPERIMENT_RESULTS_DIR/`，默认是仓库外的 `$WQI_BUILD_ROOT/experiment_results/`
 - 禁止手工修改：`build/`、`install/`、`log/`
 - 不得破坏或重命名现有 `ugvcar_*`、`uav_*`、`cooperative_delivery*`
   软件包。
@@ -174,7 +174,7 @@ docs/
 运行结果写入以下目录，不要把 rosbag、Gazebo 日志或大体积原始图像提交到 Git：
 
 ```text
-simulation_ws/experiment_results/<timestamp>/
+$WQI_EXPERIMENT_RESULTS_DIR/<timestamp>/
 ├── runs.csv
 ├── runs.json
 ├── summary.md
@@ -326,7 +326,7 @@ ros2 launch delivery_evaluation experiment.launch.py \
 
 ```bash
 ros2 run delivery_evaluation generate_report \
-  --input ~/design_final/wqi_final/simulation_ws/experiment_results/<timestamp>
+  --input "$WQI_EXPERIMENT_RESULTS_DIR/<timestamp>"
 ```
 
 具体参数名可以根据现有 launch 风格小幅调整，但最终 README 中必须给出经过实际

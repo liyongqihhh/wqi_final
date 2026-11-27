@@ -104,7 +104,10 @@ def main(argv=None):
     if args.dry_run:
         print(json.dumps(dict(command=command, goal=GOAL), ensure_ascii=False, indent=2))
         return 0
-    run = (args.run_dir or WORKSPACE / "experiment_results" /
+    build_root = Path(os.environ.get("WQI_BUILD_ROOT") or f"{WORKSPACE.parent.parent}_artifacts").expanduser()
+    results_root = Path(os.environ.get("WQI_EXPERIMENT_RESULTS_DIR") or build_root / "experiment_results")
+    results_root = results_root.expanduser().resolve()
+    run = (args.run_dir or results_root /
            (datetime.now().strftime("%Y%m%d_%H%M%S") + "_navigation_regression_" + uuid.uuid4().hex[:6])).resolve()
     run.mkdir(parents=True, exist_ok=False)
     atomic_json(run / "goal.json", GOAL)
@@ -114,7 +117,7 @@ def main(argv=None):
     state = dict(stage="PREFLIGHT", mission_submitted=False, goal=GOAL, run_dir=str(run))
     process = node = client = handle = send_future = result_future = launch_log = rclpy = None
     old_handlers = {}
-    generated_root = Path(os.environ.get("WQI_BUILD_ROOT", "/home/wqi/design_final_artifacts")) / "generated_models"
+    generated_root = build_root / "generated_models"
     generated_before = set(generated_root.glob("regional_campus_*"))
     samples, odometry, commands, grids, scans, tracks, statuses = {}, {}, {}, {}, {}, {}, {}
     movement = {}
@@ -223,7 +226,8 @@ def main(argv=None):
         process = subprocess.Popen(command, cwd=WORKSPACE, env=environment,
                                    stdout=launch_log, stderr=subprocess.STDOUT, start_new_session=True)
         atomic_json(run / "pids.json", dict(launch=process.pid, runner=os.getpid()))
-        (WORKSPACE / "experiment_results/current_regression_run.txt").write_text(str(run) + "\n")
+        results_root.mkdir(parents=True, exist_ok=True)
+        (results_root / "current_regression_run.txt").write_text(str(run) + "\n")
         rclpy.init()
         node = rclpy.create_node("navigation_regression_" + uuid.uuid4().hex[:8])
         qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -419,7 +423,7 @@ def main(argv=None):
             for path in generated_paths:
                 if path.is_dir():
                     shutil.copytree(path, run / "generated_configuration" / path.name)
-            px4 = Path(os.environ.get("PX4_AUTOPILOT_DIR", "/home/wqi/design_final_artifacts/px4/PX4-Autopilot"))
+            px4 = Path(os.environ.get("PX4_AUTOPILOT_DIR") or build_root / "px4/PX4-Autopilot")
             for name in set(re.findall(r'\./log/\d{4}-\d{2}-\d{2}/\d{2}_\d{2}_\d{2}\.ulg', text)):
                 source = px4 / "build/px4_sitl_default/rootfs" / name
                 if source.is_file():
