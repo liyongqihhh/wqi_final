@@ -5,11 +5,15 @@
 #include <rclcpp/rclcpp.hpp>
 #include <std_msgs/msg/bool.hpp>
 #include <std_msgs/msg/string.hpp>
+#include <std_srvs/srv/set_bool.hpp>
 #include <std_srvs/srv/trigger.hpp>
 #include <uav_interfaces/srv/select_carrier.hpp>
 
-#include <memory>
+#include <algorithm>
 #include <cmath>
+#include <deque>
+#include <limits>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <utility>
@@ -96,10 +100,24 @@ public:
       std::shared_ptr<std_srvs::srv::Trigger::Response> response) {
         Dispatch(queue, [this, request, response]() {Detach(request, response);}, response);
       });
+    if (sdf->HasElement("enablePlatformParking") && sdf->Get<bool>("enablePlatformParking")) {
+      parking_service_ = ros_node_->create_service<std_srvs::srv::SetBool>(
+        "park_docking_platform",
+        [this, queue = work_queue_](
+          const std::shared_ptr<std_srvs::srv::SetBool::Request> request,
+          std::shared_ptr<std_srvs::srv::SetBool::Response> response) {
+          Dispatch(queue, [this, request, response]() {Park(request->data, response);}, response);
+        });
+    }
 
     PublishStatus(false);
     update_connection_ = gazebo::event::Events::ConnectWorldUpdateBegin(
-      [this](const gazebo::common::UpdateInfo &) {work_queue_->Drain();});
+      [this](const gazebo::common::UpdateInfo & info) {
+        if (parked_link_) {
+          SampleParkedAircraftAttitude(info.simTime.Double());
+        }
+        work_queue_->Drain();
+      });
     if (!sdf->HasElement("autoAttach") || sdf->Get<bool>("autoAttach")) {
       work_queue_->Post(
         [this]() {
@@ -146,6 +164,10 @@ private:
       response->message = "Detach UAV before selecting another carrier";
       return;
     }
+    if (parked_link_) {
+      response->message = "Release the parked platform before selecting another carrier";
+      return;
+    }
     bool allowed = false;
     for (const auto & carrier : allowed_carriers_) {
       allowed = allowed ||
@@ -187,6 +209,82 @@ private:
     carrier_pub_->publish(carrier);
   }
 
+  void Park(bool park, const std::shared_ptr<std_srvs::srv::SetBool::Response> & response)
+  {
+    std::lock_guard<std::mutex> guard(mutex_);
+    if (park == static_cast<bool>(parked_link_)) {
+      response->success = true;
+      return;
+    }
+    if (park) {
+      auto model = world_->ModelByName(ugv_model_name_);
+      auto link = model ? model->GetLink(ugv_link_name_) : nullptr;
+      if (!link || link->IsStatic() || link->GetKinematic()) {
+        response->message = "Parking requires an available dynamic platform link";
+        return;
+      }
+      // A stationary kinematic chassis gives the deck a rigid support throughout contact.
+      // The UAV remains free until the normal touchdown and capture checks pass.
+      link->SetLinearVel(ignition::math::Vector3d::Zero);
+      link->SetAngularVel(ignition::math::Vector3d::Zero);
+      link->SetKinematic(true);
+      if (!link->GetKinematic()) {
+        response->message = "Could not hold the platform in kinematic parking";
+        return;
+      }
+      parked_link_ = link;
+    } else {
+      parked_link_->SetKinematic(false);
+      parked_link_.reset();
+      parked_aircraft_attitudes_.clear();
+    }
+    response->success = true;
+    RCLCPP_INFO(ros_node_->get_logger(), "Docking platform %s %s",
+      ugv_model_name_.c_str(), park ? "parked" : "released");
+  }
+
+  void SampleParkedAircraftAttitude(double time)
+  {
+    auto & samples = parked_aircraft_attitudes_;
+    if (!samples.empty() && time <= samples.back().first) {
+      if (time == samples.back().first) {
+        return;
+      }
+      samples.clear();
+    }
+    samples.emplace_back(time, uav_link_->WorldPose().Rot());
+    while (samples.size() > 1 && time - samples[1].first >= parked_attitude_window_s_) {
+      samples.pop_front();
+    }
+  }
+
+  double ParkedAircraftAngularMotion() const
+  {
+    const auto & samples = parked_aircraft_attitudes_;
+    if (samples.size() < 2) {
+      return std::numeric_limits<double>::infinity();
+    }
+    const double elapsed = samples.back().first - samples.front().first;
+    if (elapsed < parked_attitude_window_s_) {
+      return std::numeric_limits<double>::infinity();
+    }
+    // A rigid contact can alternate angular velocity each physics step while
+    // the aircraft pose barely changes. Check the largest real attitude
+    // excursion across the window, including changes that later reverse.
+    const auto & current = samples.back().second;
+    double excursion = 0.0;
+    for (const auto & sample : samples) {
+      const auto & past = sample.second;
+      const double dot = current.W() * past.W() + current.X() * past.X() +
+        current.Y() * past.Y() + current.Z() * past.Z();
+      if (!std::isfinite(dot)) {
+        return std::numeric_limits<double>::infinity();
+      }
+      excursion = std::max(excursion, 2.0 * std::acos(std::min(1.0, std::abs(dot))));
+    }
+    return excursion / elapsed;
+  }
+
   void Attach(
     const std::shared_ptr<std_srvs::srv::Trigger::Request>,
     std::shared_ptr<std_srvs::srv::Trigger::Response> response)
@@ -217,10 +315,12 @@ private:
     const double ugv_linear = ugv_link->WorldLinearVel().Length();
     const double ugv_angular = ugv_link->WorldAngularVel().Length();
     const double uav_linear = uav_link_->WorldLinearVel().Length();
-    const double uav_angular = uav_link_->WorldAngularVel().Length();
+    const double uav_instant_angular = uav_link_->WorldAngularVel().Length();
+    const double uav_angular = parked_link_ ? ParkedAircraftAngularMotion() : uav_instant_angular;
     if (strict_docking_ && (
         !std::isfinite(ugv_linear) || !std::isfinite(ugv_angular) ||
         !std::isfinite(uav_linear) || !std::isfinite(uav_angular) ||
+        !std::isfinite(uav_instant_angular) || uav_instant_angular > 0.50 ||
         ugv_linear > 0.05 || ugv_angular > 0.10 ||
         uav_linear > 0.20 || uav_angular > 0.20))
     {
@@ -228,7 +328,8 @@ private:
       response->message = "Both vehicles must be settled before capture; ugv_linear=" +
         std::to_string(ugv_linear) + ", ugv_angular=" + std::to_string(ugv_angular) +
         ", uav_linear=" + std::to_string(uav_linear) + ", uav_angular=" +
-        std::to_string(uav_angular);
+        std::to_string(uav_angular) + ", uav_instant_angular=" +
+        std::to_string(uav_instant_angular);
       RCLCPP_WARN(ros_node_->get_logger(), "%s", response->message.c_str());
       return;
     }
@@ -264,6 +365,11 @@ private:
     response->success = true;
     response->message = "UAV docked to UGV";
     PublishStatus(true);
+    if (parked_link_) {
+      RCLCPP_INFO(ros_node_->get_logger(),
+        "Parked capture on %s at %.3f m; aircraft angular motion %.3f rad/s (instant %.3f)",
+        ugv_model_name_.c_str(), docking_distance, uav_angular, uav_instant_angular);
+    }
     RCLCPP_INFO(ros_node_->get_logger(), "%s", response->message.c_str());
   }
 
@@ -292,6 +398,9 @@ private:
   gazebo::physics::WorldPtr world_;
   gazebo::physics::ModelPtr uav_model_;
   gazebo::physics::LinkPtr uav_link_;
+  gazebo::physics::LinkPtr parked_link_;
+  static constexpr double parked_attitude_window_s_{0.06};
+  std::deque<std::pair<double, ignition::math::Quaterniond>> parked_aircraft_attitudes_;
   gazebo::physics::JointPtr fixed_joint_;
   gazebo_ros::Node::SharedPtr ros_node_;
   rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr docked_pub_;
@@ -300,6 +409,7 @@ private:
   rclcpp::Service<uav_interfaces::srv::SelectCarrier>::SharedPtr select_service_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr attach_service_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr detach_service_;
+  rclcpp::Service<std_srvs::srv::SetBool>::SharedPtr parking_service_;
   ignition::math::Pose3d docking_offset_;
   std::string ugv_model_name_;
   std::string ugv_link_name_;

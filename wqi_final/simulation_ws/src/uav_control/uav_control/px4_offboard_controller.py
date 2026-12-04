@@ -43,11 +43,12 @@ class _PositionSetpointAdapter:
     def __init__(self, controller):
         self.controller = controller
 
-    def publish(self, message: Twist):
+    def publish(self, message: Twist, *, horizontal_velocity=None):
         self.controller.set_map_target(
             message.linear.x,
             message.linear.y,
             message.linear.z,
+            horizontal_velocity=horizontal_velocity,
         )
 
 
@@ -127,6 +128,8 @@ class Px4OffboardController(FlightActionServer):
         self.land_detected = True
         self.map_reference = None
         self.map_target = None
+        self.map_horizontal_velocity = None
+        self.map_velocity_stamp_ns = None
         self.pending_takeoff_at = None
         self.landing_started_at = None
         self.precision_landing = False
@@ -371,25 +374,35 @@ class Px4OffboardController(FlightActionServer):
             (local.x, local.y, local.z),
         )
         if self.map_target is None:
-            self.map_target = (point.x, point.y, point.z)
+            self.set_map_target(point.x, point.y, point.z)
         if first_alignment:
             self.get_logger().info(
                 "PX4 local NED aligned with campus map ENU at "
                 f"({point.x:.2f}, {point.y:.2f}, {point.z:.2f})"
             )
 
-    def set_map_target(self, x, y, z):
+    def set_map_target(self, x, y, z, *, horizontal_velocity=None):
         values = (float(x), float(y), float(z))
         if all(math.isfinite(value) for value in values):
-            self.map_target = values
+            with self.lock:
+                self.map_target = values
+                self.map_horizontal_velocity = horizontal_velocity
+                self.map_velocity_stamp_ns = (self.get_clock().now().nanoseconds
+                                              if horizontal_velocity is not None else None)
 
     def _execute_fly_to_pose(self, goal_handle):
         self.completed_map_target = None
-        result = super()._execute_fly_to_pose(goal_handle)
+        try:
+            result = super()._execute_fly_to_pose(goal_handle)
+        finally:
+            if self.map_horizontal_velocity is not None:
+                odom, _ = self._snapshot()
+                point = odom.pose.pose.position
+                self.set_map_target(point.x, point.y, point.z)
         if result.success:
             point = goal_handle.request.target.pose.position
             self.completed_map_target = (float(point.x), float(point.y), float(point.z))
-            self.map_target = self.completed_map_target
+            self.set_map_target(*self.completed_map_target)
         return result
 
     def _publish_state(self, value):
@@ -412,11 +425,14 @@ class Px4OffboardController(FlightActionServer):
         self.vehicle_command_pub.publish(message)
 
     def _publish_offboard_setpoint(self):
-        if self.map_reference is None or self.map_target is None:
+        with self.lock:
+            target = self.map_target
+            horizontal_velocity = self.map_horizontal_velocity
+            velocity_stamp_ns = self.map_velocity_stamp_ns
+        reference = self.map_reference
+        if reference is None or target is None:
             return
-        north, east, down = map_enu_to_local_ned(
-            self.map_target, self.map_reference
-        )
+        north, east, down = map_enu_to_local_ned(target, reference)
         mode = OffboardControlMode()
         mode.timestamp = self._timestamp()
         mode.position = True
@@ -434,6 +450,12 @@ class Px4OffboardController(FlightActionServer):
         setpoint.timestamp = mode.timestamp
         setpoint.position = [float(north), float(east), float(down)]
         setpoint.velocity = [math.nan, math.nan, math.nan]
+        if (velocity_stamp_ns is not None and self._last_published_state == FLYING
+                and 0 <= self.get_clock().now().nanoseconds - velocity_stamp_ns <= 250_000_000):
+            # PX4 accepts velocity on XY and a position target on Z in Offboard.
+            east_speed, north_speed = horizontal_velocity
+            setpoint.position = [math.nan, math.nan, float(down)]
+            setpoint.velocity = [float(north_speed), float(east_speed), math.nan]
         if self.precision_landing and self._last_published_state == LANDING:
             odom, _ = self._snapshot()
             aligned = False
@@ -441,7 +463,7 @@ class Px4OffboardController(FlightActionServer):
             if odom is not None and self.local_position is not None:
                 p, v = odom.pose.pose.position, odom.twist.twist.linear
                 aligned = landing_alignment_gate(
-                    (p.x, p.y), self.map_target, (v.x, v.y),
+                    (p.x, p.y), target, (v.x, v.y),
                     self.landing_aligned,
                     self.landing_xy_tolerance, self.landing_speed_tolerance)
                 local = self.local_position
@@ -454,13 +476,12 @@ class Px4OffboardController(FlightActionServer):
                     self.landing_hold_height = float(p.z)
                 if not aligned:
                     _, _, down = map_enu_to_local_ned(
-                        (self.map_target[0], self.map_target[1], self.landing_hold_height),
-                        self.map_reference)
+                        (target[0], target[1], self.landing_hold_height), reference)
                 now_ns = self.get_clock().now().nanoseconds
                 if self.landing_diagnostic_ns is None or now_ns-self.landing_diagnostic_ns >= 5_000_000_000:
                     self.get_logger().info(
                         f"Landing feedback: descend={aligned}, xy_error="
-                        f"{math.hypot(p.x-self.map_target[0], p.y-self.map_target[1]):.3f}m, "
+                        f"{math.hypot(p.x-target[0], p.y-target[1]):.3f}m, "
                         f"z={p.z:.3f}m, speed_xy={math.hypot(v.x,v.y):.3f}m/s, "
                         f"velocity_bias={bias}, px4_landed={self.land_detected}")
                     self.landing_diagnostic_ns = now_ns
@@ -608,7 +629,7 @@ class Px4OffboardController(FlightActionServer):
             response.message = "PX4/map frame alignment is not ready"
             return response
         point = odom.pose.pose.position
-        self.map_target = (
+        self.set_map_target(
             float(point.x),
             float(point.y),
             max(float(point.z) + self.takeoff_clearance, 1.0),
@@ -655,7 +676,7 @@ class Px4OffboardController(FlightActionServer):
             target = self.completed_map_target
             if target is None or math.hypot(target[0] - point.x, target[1] - point.y) > .5:
                 target = (float(point.x), float(point.y), float(point.z))
-            self.map_target = (target[0], target[1], float(point.z))
+            self.set_map_target(target[0], target[1], point.z)
             self._publish_offboard_setpoint()
             self._send_vehicle_command(
                 getattr(VehicleCommand, "VEHICLE_CMD_DO_SET_MODE", 176), 1.0, 6.0)

@@ -1,5 +1,6 @@
 from pathlib import Path
 from dataclasses import replace
+import struct
 
 import pytest
 
@@ -217,6 +218,14 @@ def test_total_payload_above_limit_is_rejected():
             True,
             payload_masses_kg=[0.6, 0.6],
         )
+
+
+def test_float32_parcels_at_the_payload_limit_are_accepted():
+    energy_planner, parameters = planner()
+    mass = struct.unpack('f', struct.pack('f', 0.1))[0]
+    profile = energy_planner.plan(["laboratory"] * 10, "", 0.0, True,
+                                  payload_masses_kg=[mass] * 10)
+    assert BatteryModel(parameters, 1.0).estimate(profile).estimated_mission_energy_wh > 0
 
 
 def test_higher_delivery_floor_requires_more_energy():

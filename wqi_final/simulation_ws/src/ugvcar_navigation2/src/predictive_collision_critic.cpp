@@ -7,6 +7,7 @@
 #include <stdexcept>
 #include <utility>
 
+#include "dwb_core/exceptions.hpp"
 #include "nav2_util/node_utils.hpp"
 #include "pluginlib/class_list_macros.hpp"
 #include "rclcpp/create_publisher.hpp"
@@ -35,6 +36,8 @@ void PredictiveCollisionCritic::onInit()
   nav2_util::declare_parameter_if_not_declared(
     node, prefix + "prediction_horizon", rclcpp::ParameterValue(3.0));
   nav2_util::declare_parameter_if_not_declared(
+    node, prefix + "physical_stop_horizon", rclcpp::ParameterValue(0.0));
+  nav2_util::declare_parameter_if_not_declared(
     node, prefix + "preferred_clearance", rclcpp::ParameterValue(0.8));
   nav2_util::declare_parameter_if_not_declared(
     node, prefix + "clearance_weight", rclcpp::ParameterValue(0.0001));
@@ -43,6 +46,7 @@ void PredictiveCollisionCritic::onInit()
   node->get_parameter(prefix + "safety_margin", safety_margin_);
   node->get_parameter(prefix + "track_timeout", track_timeout_);
   node->get_parameter(prefix + "prediction_horizon", prediction_horizon_);
+  node->get_parameter(prefix + "physical_stop_horizon", physical_stop_horizon_);
   node->get_parameter(prefix + "preferred_clearance", preferred_clearance_);
   node->get_parameter(prefix + "clearance_weight", clearance_weight_);
   nav2_util::declare_parameter_if_not_declared(
@@ -54,8 +58,19 @@ void PredictiveCollisionCritic::onInit()
   node->get_parameter(prefix + "motion_preference_weight", motion_preference_weight_);
   node->get_parameter(prefix + "motion_preference_distance", motion_preference_distance_);
   node->get_parameter(prefix + "motion_preference_min_speed", motion_preference_min_speed_);
-  if (!std::isfinite(motion_preference_weight_) || motion_preference_weight_ < 0.0 ||
-    motion_preference_weight_ + clearance_weight_ >= 1.0 ||
+  nav2_util::declare_parameter_if_not_declared(
+    node, prefix + "traffic_memory", rclcpp::ParameterValue(0.0));
+  nav2_util::declare_parameter_if_not_declared(
+    node, prefix + "traffic_memory_weight", rclcpp::ParameterValue(0.0));
+  nav2_util::declare_parameter_if_not_declared(
+    node, prefix + "escape_horizon", rclcpp::ParameterValue(0.0));
+  node->get_parameter(prefix + "escape_horizon", escape_horizon_);
+  node->get_parameter(prefix + "traffic_memory", traffic_memory_);
+  node->get_parameter(prefix + "traffic_memory_weight", traffic_memory_weight_);
+  if (!std::isfinite(traffic_memory_) || traffic_memory_ < 0.0 ||
+    !std::isfinite(traffic_memory_weight_) || traffic_memory_weight_ < 0.0 ||
+    !std::isfinite(motion_preference_weight_) || motion_preference_weight_ < 0.0 ||
+    motion_preference_weight_ + clearance_weight_ + traffic_memory_weight_ >= 1.0 ||
     !std::isfinite(motion_preference_distance_) || motion_preference_distance_ <= 0.0 ||
     !std::isfinite(motion_preference_min_speed_) || motion_preference_min_speed_ <= 0.0)
   {
@@ -64,7 +79,11 @@ void PredictiveCollisionCritic::onInit()
   if (
     robot_radius_ <= 0.0 || safety_margin_ < 0.0 ||
     track_timeout_ <= 0.0 || prediction_horizon_ <= 0.0 ||
-    preferred_clearance_ <= 0.0 || clearance_weight_ < 0.0)
+    preferred_clearance_ <= 0.0 || clearance_weight_ < 0.0 ||
+    !std::isfinite(physical_stop_horizon_) || physical_stop_horizon_ < 0.0 ||
+    physical_stop_horizon_ > prediction_horizon_ ||
+    !std::isfinite(escape_horizon_) || escape_horizon_ < 0.0 ||
+    escape_horizon_ > prediction_horizon_)
   {
     throw std::runtime_error("Predictive collision critic parameters are invalid");
   }
@@ -94,6 +113,7 @@ void PredictiveCollisionCritic::reset()
   reference_path_.clear();
   prepared_obstacles_.clear();
   evaluations_.clear();
+  physical_rejections_ = 0;
 }
 
 bool PredictiveCollisionCritic::prepare(
@@ -103,6 +123,8 @@ bool PredictiveCollisionCritic::prepare(
   const nav_2d_msgs::msg::Path2D & global_plan)
 {
   current_pose_ = pose;
+  track_age_ = std::numeric_limits<double>::quiet_NaN();
+  hold_clearance_ = std::numeric_limits<double>::infinity();
   reference_path_.clear();
   reference_path_.reserve(global_plan.poses.size());
   for (const auto & point : global_plan.poses) {
@@ -110,6 +132,7 @@ bool PredictiveCollisionCritic::prepare(
   }
   motion_preference_active_ = false;
   evaluations_.clear();
+  physical_rejections_ = 0;
   ugvcar_navigation2_interfaces::msg::DynamicObstacleArray tracks;
   {
     std::lock_guard<std::mutex> lock(tracks_mutex_);
@@ -125,14 +148,18 @@ bool PredictiveCollisionCritic::prepare(
     return false;
   }
   const rclcpp::Time stamp(tracks.header.stamp);
-  double age = stamp.nanoseconds() > 0 ? (node->now() - stamp).seconds() : 0.0;
-  age = std::max(0.0, age);
-  if (age > track_timeout_) {
+  const auto clock_sample = node->now();
+  const double now = clock_sample.seconds();
+  if (stamp.nanoseconds() > 0) {
+    track_age_ = (clock_sample - stamp).seconds();
+  }
+  if (track_age_ > track_timeout_) {
     prepared_obstacles_.clear();
+    recent_traffic_.update(now, stamp.seconds(), {}, traffic_memory_, robot_radius_);
     return true;
   }
   try {
-    prepared_obstacles_ = transformTracks(tracks, age);
+    prepared_obstacles_ = transformTracks(tracks, std::max(0.0, track_age_));
     if (motion_preference_weight_ > 0.0 && std::hypot(goal.x - pose.x, goal.y - pose.y) > 0.6) {
       motion_preference_active_ = std::any_of(
         prepared_obstacles_.begin(), prepared_obstacles_.end(),
@@ -147,6 +174,18 @@ bool PredictiveCollisionCritic::prepare(
       node->get_logger(), *node->get_clock(), 2000,
       "Predictive DWA track transform failed: %s", exception.what());
   }
+  if (!isCurrentTrafficObservation(track_age_, track_timeout_)) {
+    recent_traffic_.update(now, now, {}, traffic_memory_, robot_radius_);
+    return true;
+  }
+  if (escape_horizon_ > 0.0 && !prepared_obstacles_.empty()) {
+    hold_clearance_ = evaluatePredictiveCollision(
+      {{pose.x, pose.y, 0.0}}, prepared_obstacles_, robot_radius_, 0.0,
+      escape_horizon_).minimum_clearance;
+  }
+  recent_traffic_.update(
+    now, std::min(stamp.seconds(), now), prepared_obstacles_, traffic_memory_,
+    robot_radius_ + safety_margin_);
   return true;
 }
 
@@ -177,6 +216,33 @@ double PredictiveCollisionCritic::scoreTrajectory(
     robot_radius_,
     safety_margin_,
     prediction_horizon_);
+  // A moving command must not win by maximizing time to an imminent physical
+  // contact. Zero linear velocity still lets Nav2 hold or rotate within its
+  // measured footprint. The longer braking envelope remains a soft forecast.
+  if (
+    physical_stop_horizon_ > 0.0 && std::abs(trajectory.velocity.x) > 1.0e-6 &&
+    result.earliest_collision_time <= physical_stop_horizon_ &&
+    std::isfinite(
+      evaluatePredictiveCollision(
+        samples, prepared_obstacles_, robot_radius_, 0.0,
+        physical_stop_horizon_).earliest_collision_time))
+  {
+    ++physical_rejections_;
+    throw dwb_core::IllegalTrajectoryException(name_, "Imminent physical contact");
+  }
+  double escape_penalty = 0.0;
+  if (escape_horizon_ > 0.0) {
+    double clearance = std::numeric_limits<double>::infinity();
+    if (hold_clearance_ < 0.25) {
+      clearance = evaluatePredictiveCollision(
+        samples, prepared_obstacles_, robot_radius_, 0.0, escape_horizon_).minimum_clearance;
+    }
+    const auto escape = trafficEscapeScore(trajectory.velocity.x, hold_clearance_, clearance);
+    if (!escape.has_value()) {
+      throw dwb_core::IllegalTrajectoryException(name_, "Reverse would not safely clear traffic");
+    }
+    escape_penalty = *escape;
+  }
   double progress_speed = 0.0;
   if (!trajectory.poses.empty() && !trajectory.time_offsets.empty()) {
     const double duration = rclcpp::Duration(trajectory.time_offsets.back()).seconds();
@@ -187,6 +253,7 @@ double PredictiveCollisionCritic::scoreTrajectory(
         TimedPoint2D{end.x, end.y, duration}, duration);
     }
   }
+  const double recent_exposure = recent_traffic_.exposure(samples);
   evaluations_.push_back(
     CandidateEvaluation{
       trajectory.velocity.x,
@@ -194,9 +261,10 @@ double PredictiveCollisionCritic::scoreTrajectory(
       result.earliest_collision_time,
       result.minimum_clearance,
       progress_speed,
-      result.collision_exposure});
+      result.collision_exposure, recent_exposure});
   return predictiveTrajectoryScore(
     result, prediction_horizon_, preferred_clearance_, clearance_weight_) +
+         escape_penalty + recent_exposure * traffic_memory_weight_ +
          collisionFreeMotionPenalty(
     result, progress_speed, motion_preference_min_speed_,
     motion_preference_active_ ? motion_preference_weight_ : 0.0);
@@ -224,7 +292,11 @@ void PredictiveCollisionCritic::debrief(
   std::ostringstream stream;
   stream << "algorithm=predictive_dwa;dynamic_tracks="
          << prepared_obstacles_.size()
+         << ";track_age=" << track_age_
          << ";candidate_trajectories=" << evaluations_.size()
+         << ";hold_clearance=" << hold_clearance_
+         << ";traffic_memory_samples=" << recent_traffic_.size()
+         << ";physical_rejections=" << physical_rejections_
          << ";selected_v=" << command.x
          << ";selected_w=" << command.theta;
   if (selected != nullptr) {
@@ -243,6 +315,7 @@ void PredictiveCollisionCritic::debrief(
   if (selected) {
     stream << ";selected_path_progress_speed=" << selected->path_progress_speed;
     stream << ";selected_goal_progress_speed=" << selected->path_progress_speed;
+    stream << ";selected_recent_exposure=" << selected->recent_exposure;
     stream << ";selected_collision_exposure=" << selected->collision_exposure;
   }
   status.data = stream.str();

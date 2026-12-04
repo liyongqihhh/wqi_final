@@ -12,10 +12,11 @@ class MissionPhase(str, Enum):
     RETURNING = "RETURNING"
     LANDING = "LANDING"
     COMPLETED = "COMPLETED"
+    CANCELED = "CANCELED"
     FAILED = "FAILED"
 
 
-TERMINAL_PHASES = {MissionPhase.COMPLETED, MissionPhase.FAILED}
+TERMINAL_PHASES = {MissionPhase.COMPLETED, MissionPhase.CANCELED, MissionPhase.FAILED}
 
 
 def is_terminal(phase: MissionPhase) -> bool:

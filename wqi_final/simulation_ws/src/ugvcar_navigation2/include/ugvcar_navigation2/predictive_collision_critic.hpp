@@ -40,6 +40,7 @@ private:
     double minimum_clearance{std::numeric_limits<double>::infinity()};
     double path_progress_speed{0.0};
     double collision_exposure{0.0};
+    double recent_exposure{0.0};
   };
 
   void tracksCallback(
@@ -63,7 +64,15 @@ private:
   double robot_radius_{0.22};
   double safety_margin_{0.25};
   double track_timeout_{0.75};
+  double track_age_{std::numeric_limits<double>::quiet_NaN()};
   double prediction_horizon_{3.0};
+  double physical_stop_horizon_{0.0};
+  unsigned int physical_rejections_{0};
+  RecentTraffic recent_traffic_;
+  double escape_horizon_{0.0};
+  double hold_clearance_{std::numeric_limits<double>::infinity()};
+  double traffic_memory_{0.0};
+  double traffic_memory_weight_{0.0};
   double preferred_clearance_{0.8};
   double clearance_weight_{0.0001};
   double motion_preference_weight_{0.0};

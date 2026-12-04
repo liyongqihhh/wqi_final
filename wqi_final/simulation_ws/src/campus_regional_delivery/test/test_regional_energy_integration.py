@@ -74,7 +74,7 @@ def gate():
         energy_planner=SimpleNamespace(flight=lambda *_:(10.,30.)),cargo_ledger=SimpleNamespace(payload=.3),
         energy_settings=settings,uav_energy_parameters=air,ugv_energy_parameters=ground,
         layout=SimpleNamespace(hub={"uav_pad":[-56.,-28.,.42,0.]}),
-        sync_energy_cargo=Mock(),phase_to=Mock(),wait=Mock(),
+        sync_energy_cargo=Mock(),phase_to=Mock(),wait=Mock(),get_logger=Mock(),
         get_clock=lambda:SimpleNamespace(now=lambda:SimpleNamespace(nanoseconds=1000000000)))
     return node,data
 

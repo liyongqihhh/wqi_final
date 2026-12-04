@@ -475,6 +475,30 @@ ros2 launch campus_regional_delivery regional_campus.launch.py \
 `bash ./run_navigation_regression.sh` 启动。图形界面和手动发单参见
 [手动测试流程](simulation_ws/MANUAL_TEST_GUIDE.md)。
 
+#### 桌面配送控制台
+
+在 `simulation_ws` 中执行以下命令。首次安装依赖时，`rosdep` 会安装 PyQt5。
+
+```bash
+bash ./build_workspace.sh --packages-select campus_regional_delivery
+source ./setup_workspace.bash
+ros2 run campus_regional_delivery delivery_dashboard
+```
+
+顶部选择纯 UAV、纯 UGV 或协作模式，三种模式都使用分区校园地图。每行可选择楼栋、
+楼层、件数和单件重量。纯 UGV 配送到楼门，纯 UAV 按总载荷限制检查清单，协作模式
+复用现有分区分批和车载充电。初始电量按载具设置，切换仿真模式、密度或初始电量前需
+关闭场景。Gazebo 和 RViz 可分别打开。
+
+控制台默认使用「快速仿真」。UAV 水平速度上限为 2.5 m/s，UGV 直线速度上限为
+1.5 m/s。UAV 会按传感器净空和目标距离调节速度。车载充电输入上限为 720 W，
+协作模式的充电提示会显示起飞电量
+门槛。「标准仿真」保留基准速度和 180 W 充电输入上限。论文对照实验应统一运行档。
+
+点击“启动场景”，等界面显示“场景就绪”，再点击“发送配送任务”。右侧显示任务进度、
+载具位置、速度、电量、停靠和充电功率。“打开本轮日志”可定位场景配置、仿真日志和
+任务结果，默认写入 `$WQI_EXPERIMENT_RESULTS_DIR/dashboard_*`。
+
 仓库只保存 `simulation_ws/src/` 源码、配置、地图、脚本和文档。编译产物默认
 写入 Git 仓库同级目录，克隆后的结构如下：
 
@@ -667,8 +691,9 @@ UAV 采用基于三维点云的局部体素 Dijkstra 绕行。新鲜传感器/�
 ### 快速回归档
 
 新增 `execution_profile:=fast_test`，原 `stable` 档及原地图仍保留。快速档的 UGV
-直线限速为 **0.70 m/s**，保留原角速度上限，温和加速并扩大制动保护；UAV 区分
-局部前视点和最终目的地，避免全程误用慢速接近参考。接近终点、精确落车仍减速。
+直线限速为 **1.5 m/s**，命令加速上限为 **0.70 m/s²**，并按制动距离扩大保护区。
+UAV 水平限速为 **2.5 m/s**，水平速度参考加速上限为 **1.6 m/s²**。
+UAV 在净空充足的航段提高巡航速度，接近障碍或终点时减速。
 
 快速档默认使用 PX4 支持的 **250 Hz / 4 ms** 锁步物理，观察窗口为 Gazebo 10 FPS、
 RViz 5 FPS；辅助相机保留为 2 FPS。雷达、IMU、碰撞体、建筑、障碍数量与能量积分

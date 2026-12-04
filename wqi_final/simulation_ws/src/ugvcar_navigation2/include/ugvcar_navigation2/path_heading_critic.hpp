@@ -28,6 +28,7 @@ private:
   double translation_weight_{3.0};
   double idle_penalty_{0.6};
   double wrong_turn_penalty_{1.0};
+  double max_lateral_acceleration_{0.0};
 };
 
 }  // namespace ugvcar_navigation2

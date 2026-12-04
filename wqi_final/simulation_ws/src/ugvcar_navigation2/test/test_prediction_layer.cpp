@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "gtest/gtest.h"
+#include "nav2_costmap_2d/footprint.hpp"
 #include "nav2_costmap_2d/inflation_layer.hpp"
 #include "nav2_costmap_2d/obstacle_layer.hpp"
 #include "sensor_msgs/point_cloud2_iterator.hpp"
@@ -194,6 +195,25 @@ TEST_F(PredictionLayerTest, StaleOrMissingTransformsFailClosedAndFreshEmptyCloud
   EXPECT_EQ(cost(2, 0), 0);
 }
 
+TEST_F(PredictionLayerTest, ClockLagAllowsNewOccupancyButRejectsImplausiblyEarlyClearing)
+{
+  ASSERT_TRUE(node->set_parameter(rclcpp::Parameter("use_sim_time", true)).successful);
+  const auto now = node->now();
+  auto observed = cloud({{2, 0}});
+  observed->header.stamp = now + rclcpp::Duration::from_seconds(.02);
+  layer->receive(observed);
+  grid->updateMap(-8, 0, 0);
+  EXPECT_TRUE(layer->isCurrent());
+  EXPECT_EQ(cost(2, 0), 254);
+
+  auto empty = cloud({});
+  empty->header.stamp = now + rclcpp::Duration::from_seconds(.20);
+  layer->receive(empty);
+  grid->updateMap(-8, 0, 0);
+  EXPECT_FALSE(layer->isCurrent());
+  EXPECT_EQ(cost(2, 0), 254);
+}
+
 TEST_F(PredictionLayerTest, DStarDetoursThenReopensCrossingWithSameGoal)
 {
   // A crossing obstacle forms a temporary wall. The same D* search must
@@ -237,6 +257,68 @@ TEST_F(PredictionLayerTest, ClearRequestKeepsFreshObservedPredictions)
   grid->updateMap(-8, 0, 0);
   EXPECT_FALSE(layer->isClearable());
   EXPECT_EQ(cost(2, 0), 254);
+}
+
+TEST_F(PredictionLayerTest, MeasuredCrossingRemainsTraversableAndItsCostExpires)
+{
+  ASSERT_TRUE(node->set_parameter(rclcpp::Parameter("use_sim_time", true)).successful);
+  auto * clock = node->get_clock()->get_clock_handle();
+  ASSERT_EQ(rcl_enable_ros_time_override(clock), RCL_RET_OK);
+  node->declare_parameter("crossing.traffic_memory", 8.0);
+  auto crossing = std::make_shared<TestPredictionLayer>();
+  grid->addPlugin(crossing);
+  crossing->initialize(grid.get(), "crossing", tf.get(), node, nullptr);
+  grid->setFootprint(nav2_costmap_2d::makeFootprintFromRadius(.60));
+  const auto observe = [&](int seconds, const std::vector<std::pair<double, double>> & points) {
+      ASSERT_EQ(rcl_set_ros_time_override(clock, seconds * 1000000000LL), RCL_RET_OK);
+      ASSERT_EQ(node->now().nanoseconds(), seconds * 1000000000LL);
+      crossing->receive(cloud(points));
+      grid->updateMap(-8, 0, 0);
+    };
+  observe(10, {{2.1, .1}});
+  ASSERT_EQ(cost(2.1, .1), nav2_costmap_2d::LETHAL_OBSTACLE);
+  observe(12, {});
+  const auto recent = cost(2.5, .1);
+  EXPECT_GT(recent, 0);
+  EXPECT_LT(recent, nav2_costmap_2d::INSCRIBED_INFLATED_OBSTACLE);
+  EXPECT_EQ(cost(2.1, .1), recent);
+  observe(16, {});
+  EXPECT_LT(cost(2.5, .1), recent);
+  EXPECT_GT(cost(2.5, .1), 0);
+  observe(18, {});
+  EXPECT_EQ(cost(2.5, .1), 0);
+  EXPECT_EQ(cost(2.1, .1), 0);
+}
+
+TEST_F(PredictionLayerTest, SoftForecastKeepsANarrowRoadRoutableAndPreservesHardObstacles)
+{
+  node->declare_parameter("forecast.marking_cost", 180);
+  auto forecast = std::make_shared<TestPredictionLayer>();
+  grid->addPlugin(forecast);
+  forecast->initialize(grid.get(), "forecast", tf.get(), node, nullptr);
+  ugvcar_navigation2::DStarLiteGrid planner(100, 50, .2, 253, false, 3.0, 1000000);
+  const auto route = [&]() {
+      auto map = grid->getCostmap();
+      std::vector<std::uint8_t> costs(5000, nav2_costmap_2d::LETHAL_OBSTACLE);
+      // Only one row is traversable in this corridor.
+      std::copy_n(map->getCharMap() + 2500, 100, costs.begin() + 2500);
+      return planner.plan(2510, 2590, costs).cells;
+    };
+  forecast->receive(cloud({{.1, .1}}));
+  snapshot({});
+  EXPECT_EQ(cost(.1, .1), 180);
+  EXPECT_FALSE(route().empty());
+
+  snapshot({{.1, .1}});
+  EXPECT_EQ(cost(.1, .1), 254);
+  EXPECT_TRUE(route().empty());
+
+  snapshot({});
+  EXPECT_EQ(cost(.1, .1), 180);
+  EXPECT_FALSE(route().empty());
+  forecast->receive(cloud({}));
+  grid->updateMap(-8, 0, 0);
+  EXPECT_EQ(cost(.1, .1), 0);
 }
 
 TEST_F(PredictionLayerTest, UsesAcquisitionTransformRatherThanLatestRobotHeading)

@@ -5,6 +5,7 @@ import pytest
 from uav_control.position_setpoint import (
     adaptive_position_setpoint,
     limited_position_setpoint,
+    ramp_horizontal_setpoint,
     vertical_position_setpoint,
 )
 
@@ -79,6 +80,19 @@ def test_adaptive_setpoint_rejects_approach_step_above_cruise_step():
             approach_step=0.6,
             slowdown_distance=4.0,
         )
+
+
+def test_fast_horizontal_setpoint_ramps_to_speed_limit_and_can_hold_immediately():
+    point = (0., 0., 8.)
+    target = (30., 40., 10.)
+    velocity = (0., 0.)
+    for _ in range(20):
+        previous = velocity
+        setpoint, velocity = ramp_horizontal_setpoint(point, target, previous, 2.5, 1.6, .1)
+        assert math.dist(velocity, previous) <= .16 + 1e-9
+        assert setpoint[2] == target[2]
+    assert velocity == pytest.approx((1.5, 2.0))
+    assert ramp_horizontal_setpoint(point, point, velocity, 2.5, 1.6, .1) == (point, (0., 0.))
 
 
 @pytest.mark.parametrize("target_z", [8.0, 33.6])

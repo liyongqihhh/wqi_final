@@ -5,6 +5,10 @@ from pathlib import Path
 import yaml
 
 
+# ROS action masses and the payload topic use IEEE-754 single precision.
+PAYLOAD_FLOAT32_TOLERANCE_KG = 1e-6
+
+
 class BatteryConfigurationError(ValueError):
     pass
 
@@ -423,12 +427,13 @@ class BatteryModel:
         payload = float(payload_mass_kg)
         if not math.isfinite(payload) or payload < 0.0:
             raise ValueError("payload_mass_kg must be finite and non-negative")
-        if payload > self.parameters.maximum_payload_mass_kg + 1e-9:
+        maximum = self.parameters.maximum_payload_mass_kg
+        if payload > maximum + PAYLOAD_FLOAT32_TOLERANCE_KG:
             raise ValueError(
                 f"payload {payload:.3f} kg exceeds "
                 f"{self.parameters.maximum_payload_mass_kg:.3f} kg limit"
             )
-        return payload
+        return min(payload, maximum)
 
     def total_mass_kg(self, payload_mass_kg: float = 0.0) -> float:
         return self.parameters.base_mass_kg + self._validated_payload(

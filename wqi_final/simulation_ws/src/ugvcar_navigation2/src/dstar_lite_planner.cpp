@@ -53,16 +53,24 @@ void DStarLitePlanner::configure(
     node, prefix + "road_boundary_margin", rclcpp::ParameterValue(0.15));
   nav2_util::declare_parameter_if_not_declared(
     node, prefix + "road_footprint_radius", rclcpp::ParameterValue(0.0));
+  nav2_util::declare_parameter_if_not_declared(
+    node, prefix + "road_preferred_clearance", rclcpp::ParameterValue(0.0));
+  nav2_util::declare_parameter_if_not_declared(
+    node, prefix + "road_edge_cost", rclcpp::ParameterValue(0));
   node->get_parameter(prefix + "tolerance", tolerance_);
   node->get_parameter(prefix + "start_tolerance", start_tolerance_);
   node->get_parameter(prefix + "lethal_cost", lethal_cost_);
   node->get_parameter(prefix + "allow_unknown", allow_unknown_);
   node->get_parameter(prefix + "cost_penalty", cost_penalty_);
   node->get_parameter(prefix + "max_expansions", max_expansions_);
+  node->get_parameter(prefix + "road_preferred_clearance", road_preferred_clearance_);
+  node->get_parameter(prefix + "road_edge_cost", road_edge_cost_);
   if (
     tolerance_ < 0.0 || start_tolerance_ < 0.0 ||
     lethal_cost_ <= 0 || lethal_cost_ > 255 ||
-    cost_penalty_ < 0.0 || max_expansions_ <= 0)
+    cost_penalty_ < 0.0 || max_expansions_ <= 0 ||
+    !std::isfinite(road_preferred_clearance_) || road_preferred_clearance_ < 0.0 ||
+    road_edge_cost_ < 0 || road_edge_cost_ >= lethal_cost_)
   {
     throw nav2_core::PlannerException("D* Lite planner parameters are invalid");
   }
@@ -106,6 +114,7 @@ void DStarLitePlanner::cleanup()
   road_mask_.reset();
   cached_road_mask_.reset();
   road_allowed_.clear();
+  road_preferred_.clear();
   grid_.reset();
   status_publisher_.reset();
   costmap_ = nullptr;
@@ -288,11 +297,18 @@ void DStarLitePlanner::applyRoadFootprint(std::vector<std::uint8_t> & costs)
   if (mask != cached_road_mask_) {
     road_allowed_ = roadFootprintMask(
       mask->data, width_, height_, resolution_, road_radius_);
+    if (road_preferred_clearance_ > road_radius_ && road_edge_cost_ > 0) {
+      road_preferred_ = roadFootprintMask(
+        mask->data, width_, height_, resolution_, road_preferred_clearance_);
+    }
     cached_road_mask_ = mask;
   }
   for (std::size_t i = 0; i < costs.size(); ++i) {
     if (!road_allowed_[i]) {
       costs[i] = nav2_costmap_2d::LETHAL_OBSTACLE;
+    } else if (!road_preferred_.empty() && !road_preferred_[i] && costs[i] < road_edge_cost_) {
+      // Prefer a centered approach while leaving narrow paved sections routable.
+      costs[i] = static_cast<std::uint8_t>(road_edge_cost_);
     }
   }
 }

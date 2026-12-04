@@ -6,6 +6,7 @@ from pathlib import Path
 import threading
 import time
 
+from action_msgs.msg import GoalStatus
 from ament_index_python.packages import get_package_share_directory
 from cooperative_delivery.relay_plan import CaptureSettleWindow, CaptureVelocityFilter, capture_pose_is_safe
 from cooperative_delivery_interfaces.action import ExecuteCooperativeDelivery
@@ -18,16 +19,22 @@ import rclpy
 from rclpy.action import ActionClient, ActionServer, CancelResponse, GoalResponse
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.node import Node
-from rclpy.qos import DurabilityPolicy, QoSProfile
+from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from std_msgs.msg import Bool, Float32, Float64, Int8, String
-from std_srvs.srv import Empty, Trigger
+from std_srvs.srv import Empty, SetBool, Trigger
 from uav_interfaces.action import FlyToPose
 from uav_interfaces.srv import SelectCarrier
+from ugvcar_navigation2_interfaces.msg import DynamicObstacleArray
 import yaml
 
 from campus_regional_delivery.layout import RegionalLayout, partition_orders
 from campus_regional_delivery.energy_mission import RegionalEnergyMixin
 from campus_regional_delivery.mission_progress import RouteProgressWatchdog
+
+
+GROUND_TRAFFIC_CLEARANCE_M = 2.0
+GROUND_TRAFFIC_WAIT_S = 20.0
+GROUND_TRAFFIC_RETRIES = 2
 
 
 class RegionalMissionManager(RegionalEnergyMixin, Node):
@@ -77,6 +84,7 @@ class RegionalMissionManager(RegionalEnergyMixin, Node):
         self.pause_physics=self.create_client(Empty,"/pause_physics",callback_group=self.group)
         self.simulation_safety_pub=self.create_publisher(String,"simulation_safety",qos)
         self.dynamic_traffic_ready=False
+        self.ground_tracks={}
         if self.require_dynamic_traffic:
             self.create_subscription(String,"/dynamic_obstacles/manifest",self._traffic_manifest,qos,
                                      callback_group=self.group)
@@ -106,6 +114,10 @@ class RegionalMissionManager(RegionalEnergyMixin, Node):
         for r in self.layout.vehicles.values():
             ns=r["namespace"]
             self.create_subscription(Odometry,f"/{ns}/ground_truth/odom",lambda m,n=ns:self._car(n,m),20,callback_group=self.group)
+            if self.require_dynamic_traffic:
+                self.create_subscription(DynamicObstacleArray,f"/{ns}/ugv/tracked_dynamic_obstacles",
+                    lambda m,n=ns:self.ground_tracks.__setitem__(n,m),qos_profile_sensor_data,
+                    callback_group=self.group)
             self.nav_clients[ns]=ActionClient(self,NavigateToPose,f"/{ns}/navigate_to_pose",callback_group=self.group)
             self.stop_pubs[ns]=self.create_publisher(Twist,f"/{ns}/cmd_vel_safe",10)
             self.navigation_managers[ns]=self.create_client(ManageLifecycleNodes,
@@ -118,6 +130,7 @@ class RegionalMissionManager(RegionalEnergyMixin, Node):
         self.attach=self.create_client(Trigger,"/uav/attach_uav",callback_group=self.group)
         self.detach=self.create_client(Trigger,"/uav/detach_uav",callback_group=self.group)
         self.select=self.create_client(SelectCarrier,"/uav/select_carrier",callback_group=self.group)
+        self.park_platform=self.create_client(SetBool,"/uav/park_docking_platform",callback_group=self.group)
         self.action=ActionServer(self,ExecuteCooperativeDelivery,"execute_mission",execute_callback=self.execute,
             goal_callback=self.goal,cancel_callback=lambda _:CancelResponse.ACCEPT,callback_group=self.group)
         self.create_timer(1.,self.publish_readiness,callback_group=self.group)
@@ -385,40 +398,115 @@ class RegionalMissionManager(RegionalEnergyMixin, Node):
             request.pose.pose.orientation.z,request.pose.pose.orientation.w=math.sin(pose[2]/2),math.cos(pose[2]/2)
             client=self.nav_clients[namespace]
             self.wait(client.server_is_ready,goal,30)
-            now_sim=lambda:self.get_clock().now().nanoseconds/1e9
-            watchdog=RouteProgressWatchdog(now_sim(),
-                self.drive_stagnation_timeout if getattr(self,"require_dynamic_traffic",False) else 0.)
-            invalid_reported=[False]
-            def feedback(message):
-                position=self.poses[namespace].pose.pose.position
-                direct=math.hypot(position.x-pose[0],position.y-pose[1])
-                distance=float(message.feedback.distance_remaining)
-                if not watchdog.observe(distance,now_sim(),direct) and distance>0 and not invalid_reported[0]:
-                    invalid_reported[0]=True
-                    self.get_logger().warning("Ignoring prior-plan Nav2 progress feedback: "
-                        f"remaining={distance:.3f} m, current goal lower bound={direct:.3f} m ({namespace})")
-            handle=self.future(client.send_goal_async(request,feedback_callback=feedback),goal)
-            if not handle.accepted:
-                raise RuntimeError("UGV navigation goal rejected")
-            self.nav_goal=handle
-            future=handle.get_result_async()
-            def finished():
-                if not future.done() and watchdog.expired(now_sim()):
-                    reason=("UGV route progress telemetry unavailable" if watchdog.sample[0] is None
-                        else "UGV route stagnation: remaining path has not improved")
-                    raise RuntimeError(reason+" for "
-                        f"{watchdog.timeout:.1f} simulation seconds ({namespace})")
-                return future.done()
-            self.wait(finished,goal,7200)
-            result=future.result()
-            self.nav_goal=None
-            if result.status!=4:
-                raise RuntimeError(f"UGV navigation failed: {result.status}")
+            for attempt in range(GROUND_TRAFFIC_RETRIES+1):
+                failure, blocked=self.drive_attempt(namespace,pose,goal,client,request)
+                if failure is None:
+                    break
+                if not blocked or attempt==GROUND_TRAFFIC_RETRIES:
+                    raise RuntimeError(failure)
+                self.yield_to_ground_traffic(namespace,goal,attempt+1)
         self.stop_pubs[namespace].publish(Twist())
         self.settled(namespace,goal)
         p=self.poses[namespace].pose.pose.position
         if math.hypot(p.x-pose[0],p.y-pose[1])>.5:
             raise RuntimeError("UGV Action ended outside the physical arrival tolerance")
+
+    def ground_traffic_clearance(self,namespace,now):
+        message=self.ground_tracks.get(namespace)
+        if (message is None or message.header.frame_id!="map" or namespace not in self.poses
+                or time.monotonic()-self.received.get(namespace,-math.inf)>=3.):
+            return None
+        stamp=message.header.stamp
+        age=now-(stamp.sec+stamp.nanosec/1e9)
+        if not -.1<=age<=.75:
+            return None
+        p=self.poses[namespace].pose.pose.position
+        return min((math.hypot(o.position.x-p.x,o.position.y-p.y)-o.radius
+                    for o in message.obstacles if o.radius>0. and all(map(math.isfinite,
+                        (o.position.x,o.position.y,o.radius)))),default=math.inf)
+
+    def drive_attempt(self,namespace,pose,goal,client,request):
+        dynamic=getattr(self,"require_dynamic_traffic",False)
+        now_sim=lambda:self.get_clock().now().nanoseconds/1e9
+        watchdog=RouteProgressWatchdog(now_sim(),self.drive_stagnation_timeout if dynamic else 0.)
+        invalid_reported=False
+        last_blocked=-math.inf
+
+        def feedback(message):
+            nonlocal invalid_reported
+            position=self.poses[namespace].pose.pose.position
+            direct=math.hypot(position.x-pose[0],position.y-pose[1])
+            distance=float(message.feedback.distance_remaining)
+            if not watchdog.observe(distance,now_sim(),direct) and distance>0 and not invalid_reported:
+                invalid_reported=True
+                self.get_logger().warning("Ignoring prior-plan Nav2 progress feedback: "
+                    f"remaining={distance:.3f} m, current goal lower bound={direct:.3f} m ({namespace})")
+
+        handle=self.future(client.send_goal_async(request,feedback_callback=feedback),goal)
+        if not handle.accepted:
+            raise RuntimeError("UGV navigation goal rejected")
+        self.nav_goal=handle
+        result=handle.get_result_async()
+
+        def finished():
+            nonlocal last_blocked
+            now=now_sim()
+            if dynamic:
+                clearance=self.ground_traffic_clearance(namespace,now)
+                if clearance is not None and clearance<GROUND_TRAFFIC_CLEARANCE_M:
+                    last_blocked=now
+            return result.done() or watchdog.expired(now)
+
+        self.wait(finished,goal,7200)
+        timed_out=not result.done()
+        remaining,last_progress=watchdog.sample
+        traffic_age=now_sim()-last_blocked
+        # A crossing can clear before the detour regains the old route length.
+        # Keep traffic evidence for that stalled interval, until real progress.
+        blocked=(traffic_age<=15. or
+                 (timed_out and remaining is not None and last_blocked>=last_progress))
+        if timed_out:
+            self.get_logger().warning(
+                f"UGV progress timeout ({namespace}): best_remaining={remaining} m, "
+                f"last_traffic_age={traffic_age:.1f} s, traffic_retry_eligible={blocked}")
+            self.future(handle.cancel_goal_async(),goal,10.)
+        status=self.future(result,goal,20.).status
+        self.nav_goal=None
+        if status==GoalStatus.STATUS_SUCCEEDED:
+            return None,False
+        if timed_out:
+            reason=("UGV route progress telemetry unavailable" if watchdog.sample[0] is None
+                    else "UGV route stagnation: remaining path has not improved")
+            return f"{reason} for {watchdog.timeout:.1f} simulation seconds ({namespace})",blocked
+        return f"UGV navigation failed: {status}",blocked and status==GoalStatus.STATUS_ABORTED
+
+    def yield_to_ground_traffic(self,namespace,goal,retry):
+        self.get_logger().warning(
+            f"UGV traffic yield {retry}/{GROUND_TRAFFIC_RETRIES} ({namespace}): parking before replanning")
+        self.stop_pubs[namespace].publish(Twist())
+        self.settled(namespace,goal)
+        now_sim=lambda:self.get_clock().now().nanoseconds/1e9
+        deadline=now_sim()+GROUND_TRAFFIC_WAIT_S
+        clear_since=None
+
+        def ready():
+            nonlocal clear_since
+            now=now_sim()
+            clearance=self.ground_traffic_clearance(namespace,now)
+            if clearance is None or clearance<GROUND_TRAFFIC_CLEARANCE_M:
+                clear_since=None
+            elif clear_since is None:
+                clear_since=now
+            return ((clear_since is not None and now-clear_since>=1.)
+                    or (now>=deadline and clearance is not None))
+
+        previous=self.waiting_on
+        self.waiting_on="GROUND_TRAFFIC:"+namespace
+        try:
+            self.wait(ready,goal,60.)
+        finally:
+            self.waiting_on=previous
+        self.get_logger().info(f"UGV traffic replan ({namespace}) after stopped wait")
 
     def fly(self,point,goal,platform=False,tolerance=.35):
         request=FlyToPose.Goal()
@@ -498,9 +586,11 @@ class RegionalMissionManager(RegionalEnergyMixin, Node):
                 self.capture_pub.publish(String(data=message))
                 self.get_logger().info("Capture gate: "+message)
                 last_report[0]=now
-        for attempt in range(3):
+        capture_deadline=time.monotonic()+180.
+        while True:
+            self.waiting_on="CAPTURE_WINDOW:"+namespace
             try:
-                self.wait(ready,goal,180)
+                self.wait(ready,goal,capture_deadline-time.monotonic())
             except TimeoutError as error:
                 raise TimeoutError(str(error)+"; last capture observation="+
                     json.dumps(observation)) from error
@@ -510,16 +600,28 @@ class RegionalMissionManager(RegionalEnergyMixin, Node):
                 self.wait(lambda: self.carrier==namespace,goal,15)
                 self.verify_docked(namespace,goal)
                 return
-            if attempt==2 or not response.message.startswith("Both vehicles must be settled"):
+            if not response.message.startswith("Both vehicles must be settled"):
                 raise RuntimeError(response.message)
+            window=CaptureSettleWindow()
 
     def land_at(self,point,goal,namespace=None):
         self.landing_goal,self.landing_target,self.landing_namespace=goal,point,namespace or ""
+        platform_parked=False
         try:
+            height=.15
+            if namespace:
+                self.waiting_on="PARKED_PLATFORM:"+namespace
+                self.settled(namespace,goal)
+                # Let the physics request finish even if cancellation arrives while it is in flight.
+                self.call(self.park_platform,None,SetBool.Request(data=True))
+                platform_parked=True
+                position=self.poses[namespace].pose.pose.position
+                point=(position.x,position.y)
+                self.landing_target=point
+                height=position.z+float(self.layout.data["flight"]["landing_height"])
             self.phase_to("UAV_APPROACH",goal,namespace or "central_hub","UAV")
             self.waiting_on="DESCENDING_TO_APPROACH_HEIGHT"
             self.fly((point[0],point[1],self.layout.data["flight"]["ground_approach_height"]),goal,True,.10)
-            height=float(self.layout.data["flight"]["landing_height"]) if namespace else .15
             self.height_pub.publish(Float64(data=height))
             if namespace:
                 self.settled(namespace,goal)
@@ -537,6 +639,8 @@ class RegionalMissionManager(RegionalEnergyMixin, Node):
                 raise RuntimeError("Landing ended outside the requested XY region")
         finally:
             self.landing_goal=None
+            if platform_parked and not self.shutdown_requested:
+                self.call(self.park_platform,None,SetBool.Request(data=False))
 
     def air_transport(self,point,goal,namespace=None):
         self.recovery_namespace=namespace or self.layout.hub["namespace"]

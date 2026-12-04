@@ -145,16 +145,20 @@ def test_dynamic_fleet_uses_independent_predictive_topics_without_changing_stati
         assert controller["PathHeading.lookahead_distance"]==4.
         assert controller["PathHeading.activation_angle"]==.7
         assert controller["sim_time"]==3.
-        assert data["local_costmap"]["local_costmap"]["ros__parameters"]["robot_radius"]==data["global_costmap"]["global_costmap"]["ros__parameters"]["robot_radius"]
+        assert data["local_costmap"]["local_costmap"]["ros__parameters"]["robot_radius"] == .60
+        assert data["global_costmap"]["global_costmap"]["ros__parameters"]["robot_radius"] > .60
         assert controller["PredictiveCollision.prediction_horizon"]==8.
         assert controller["PredictiveCollision.safety_margin"]>=controller["max_vel_x"]**2/(2*abs(controller["decel_lim_x"]))
         assert data["planner_server"]["ros__parameters"]["GridBased"]["plugin"]=="ugvcar_navigation2/DStarLitePlanner"
         assert data["global_costmap"]["global_costmap"]["ros__parameters"]["obstacle_layer"]["scan"]["marking"] is False
         global_=data["global_costmap"]["global_costmap"]["ros__parameters"]
         assert global_["obstacle_layer"]["observation_sources"]=="scan"
+        assert global_["dynamic_occupancy_layer"]["topic"]==f"/{ns}/points_dynamic_occupancy"
         assert global_["prediction_layer"]["topic"]==f"/{ns}/points_dynamic_predictions"
-        assert global_["plugins"].index("prediction_layer")<global_["plugins"].index("inflation_layer")
+        assert global_["plugins"].index("dynamic_occupancy_layer")<global_["plugins"].index("inflation_layer")
+        assert global_["plugins"].index("inflation_layer")<global_["plugins"].index("prediction_layer")
         planner=data["planner_server"]["ros__parameters"]["GridBased"]
+        assert 0<global_["prediction_layer"]["marking_cost"]<planner["lethal_cost"]
         assert planner["road_footprint_radius"]==.60
         assert global_["robot_radius"]>planner["road_footprint_radius"]
 

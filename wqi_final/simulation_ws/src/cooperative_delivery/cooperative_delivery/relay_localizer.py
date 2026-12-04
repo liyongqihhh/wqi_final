@@ -17,6 +17,9 @@ def yaw(q):
 class RelayLocalizer(Node):
     def __init__(self):
         super().__init__("ground_truth_localizer")
+        self.maximum_forward_speed = self.declare_parameter("max_forward_speed", .40).value
+        if not math.isfinite(self.maximum_forward_speed) or self.maximum_forward_speed <= 0:
+            raise ValueError("max_forward_speed must be finite and positive")
         self.wheel = None
         self.broadcaster = TransformBroadcaster(self)
         self.last_command = None
@@ -31,7 +34,7 @@ class RelayLocalizer(Node):
         if not all(math.isfinite(v) for v in (message.linear.x, message.angular.z)):
             return
         command = Twist()
-        command.linear.x = max(-.3, min(.4, message.linear.x))
+        command.linear.x = max(-.3, min(self.maximum_forward_speed, message.linear.x))
         command.angular.z = max(-.65, min(.65, message.angular.z))
         self.last_command, self.last_command_ns = command, self.get_clock().now().nanoseconds
         self.command_pub.publish(command)

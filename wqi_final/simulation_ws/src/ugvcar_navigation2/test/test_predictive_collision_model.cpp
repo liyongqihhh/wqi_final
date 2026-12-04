@@ -9,6 +9,17 @@
 using ugvcar_navigation2::MovingCircle2D;
 using ugvcar_navigation2::TimedPoint2D;
 
+TEST(PredictiveCollisionModel, TrafficFrameCanLeadSimulationClockByOneTick)
+{
+  using ugvcar_navigation2::isCurrentTrafficObservation;
+  EXPECT_TRUE(isCurrentTrafficObservation(-0.02, 0.75));
+  EXPECT_TRUE(isCurrentTrafficObservation(-0.10, 0.75));
+  EXPECT_FALSE(isCurrentTrafficObservation(-0.11, 0.75));
+  EXPECT_TRUE(isCurrentTrafficObservation(0.75, 0.75));
+  EXPECT_FALSE(isCurrentTrafficObservation(0.76, 0.75));
+  EXPECT_FALSE(isCurrentTrafficObservation(std::numeric_limits<double>::quiet_NaN(), 0.75));
+}
+
 TEST(PredictiveCollisionModel, CollisionFreeDetourIsPreferredToSpinning)
 {
   const std::vector<TimedPoint2D> road{{0, 0, 0}, {-4, 0, 0}, {-4, 4, 0}, {4, 4, 0}, {4, 0, 0}};
@@ -221,4 +232,48 @@ TEST(PredictiveCollisionModel, InitialSoftOverlapPrefersEscapeOverWaitingAndDeep
     ugvcar_navigation2::predictiveTrajectoryScore(stopped, 3.0, 0.45, 0.0001),
     ugvcar_navigation2::predictiveTrajectoryScore(deeper, 3.0, 0.45, 0.0001));
   EXPECT_LT(deeper.minimum_clearance, stopped.minimum_clearance);
+}
+
+TEST(RecentTraffic, AvoidsWaitingInACrossingAfterTheActorHasMovedAway)
+{
+  ugvcar_navigation2::RecentTraffic traffic;
+  traffic.update(10, 10, {{2, 0, 0.6, 0, 0.35}}, 8, 1.65);
+  traffic.update(13, 13, {{3.8, 0, 0.6, 0, 0.35}}, 8, 1.65);
+  const double hold = traffic.exposure({{0, 0, 0}});
+  const double enter = traffic.exposure({{0, 0, 0}, {2, 0, 2}, {2, 0, 3}});
+  const double pass = traffic.exposure({{0, 0, 0}, {0, 2.1, 1}, {2, 2.1, 3}});
+  EXPECT_GT(enter, hold);
+  EXPECT_GT(enter, pass);
+  EXPECT_GT(traffic.exposure({{2, 0, 0}}), traffic.exposure({{2, 0, 0}, {2, 3, 3}}));
+}
+
+TEST(RecentTraffic, UsesMeasuredPositionsAndExpiresOnTheSensorClock)
+{
+  ugvcar_navigation2::RecentTraffic traffic;
+  traffic.update(10.2, 10, {{1.2, 0, 1, 0, .3}}, 8, .7);
+  traffic.update(10.3, 10, {{1.3, 0, 1, 0, .3}}, 8, .7);
+  EXPECT_EQ(traffic.size(), 1u);
+  EXPECT_DOUBLE_EQ(traffic.exposure({{1, 0, 0}}), 1.0);
+  traffic.update(16, 16, {}, 8, .7);
+  EXPECT_DOUBLE_EQ(traffic.exposure({{1, 0, 0}}), .5);
+  traffic.update(18, 18, {}, 8, .7);
+  EXPECT_DOUBLE_EQ(traffic.exposure({{1, 0, 0}}), 0.0);
+  traffic.update(19, 19, {{2, 0, 0, 0, .3}}, 8, .7);
+  traffic.update(1, 1, {}, 8, .7);
+  EXPECT_EQ(traffic.size(), 0u);
+}
+
+TEST(PredictiveCollisionModel, ReverseRequiresThreatToStoppedRobotAndSafeImprovement)
+{
+  using ugvcar_navigation2::trafficEscapeScore;
+  const auto inf = std::numeric_limits<double>::infinity();
+  EXPECT_FALSE(trafficEscapeScore(-0.3, inf, inf));
+  EXPECT_FALSE(trafficEscapeScore(-0.3, 0.4, 0.8));
+  EXPECT_FALSE(trafficEscapeScore(-0.3, -0.2, 0.01));
+  EXPECT_FALSE(trafficEscapeScore(-0.3, 0.08, 0.11));
+  EXPECT_FALSE(trafficEscapeScore(-0.3, -0.2, inf));
+  const auto reverse = trafficEscapeScore(-0.3, -0.06, 0.23);
+  ASSERT_TRUE(reverse);
+  EXPECT_LT(*reverse, trafficEscapeScore(0.0, -0.06, -0.06).value());
+  EXPECT_DOUBLE_EQ(trafficEscapeScore(0.4, 0.4, 0.5).value(), 0.0);
 }

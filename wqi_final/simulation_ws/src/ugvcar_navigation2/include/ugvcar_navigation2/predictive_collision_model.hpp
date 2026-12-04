@@ -1,7 +1,9 @@
 #ifndef UGVCAR_NAVIGATION2__PREDICTIVE_COLLISION_MODEL_HPP_
 #define UGVCAR_NAVIGATION2__PREDICTIVE_COLLISION_MODEL_HPP_
 
+#include <deque>
 #include <limits>
+#include <optional>
 #include <vector>
 
 namespace ugvcar_navigation2
@@ -23,6 +25,29 @@ struct MovingCircle2D
   double radius{0.0};
 };
 
+bool isCurrentTrafficObservation(double signed_age, double timeout);
+
+// Short-lived observations in the controller's fixed frame. History is a soft
+// preference for where to pass or wait when an observed obstacle turns back.
+class RecentTraffic
+{
+public:
+  void update(
+    double now, double stamp, const std::vector<MovingCircle2D> & tracks,
+    double memory, double robot_clearance);
+  double exposure(const std::vector<TimedPoint2D> & trajectory) const;
+  std::size_t size() const {return samples_.size();}
+
+private:
+  struct Sample
+  {
+    double stamp, x, y, inverse_radius_squared, weight;
+  };
+  std::deque<Sample> samples_;
+  double last_observation_{-std::numeric_limits<double>::infinity()};
+  double last_update_{-std::numeric_limits<double>::infinity()};
+};
+
 struct PredictiveCollisionResult
 {
   double earliest_collision_time{std::numeric_limits<double>::infinity()};
@@ -36,6 +61,9 @@ PredictiveCollisionResult evaluatePredictiveCollision(
   double robot_radius,
   double safety_margin,
   double horizon);
+
+std::optional<double> trafficEscapeScore(
+  double velocity, double hold_clearance, double trajectory_clearance);
 
 double predictiveTrajectoryScore(
   const PredictiveCollisionResult & result,

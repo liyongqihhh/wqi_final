@@ -897,7 +897,7 @@ class DeliveryMissionManager(Node):
             return "UAV was already on the ground"
 
         self.get_logger().error(
-            "Mission failed while airborne; starting automatic return and landing"
+            "Mission interrupted while airborne; starting automatic return and landing"
         )
         if self.active_fly_goal is not None:
             cancel_future = self.active_fly_goal.cancel_goal_async()
@@ -972,11 +972,17 @@ class DeliveryMissionManager(Node):
 
     def _fail(self, goal_handle, result, message):
         recovery_message = self._recover_after_failure(goal_handle)
-        self._set_phase(MissionPhase.FAILED)
         result.success = False
-        result.message = f"{message}; recovery: {recovery_message}"
-        goal_handle.abort()
-        self.get_logger().error(result.message)
+        if goal_handle.is_cancel_requested:
+            self._set_phase(MissionPhase.CANCELED)
+            result.message = f"Delivery canceled; recovery: {recovery_message}"
+            goal_handle.canceled()
+            self.get_logger().info(result.message)
+        else:
+            self._set_phase(MissionPhase.FAILED)
+            result.message = f"{message}; recovery: {recovery_message}"
+            goal_handle.abort()
+            self.get_logger().error(result.message)
         self.recovery_home = None
         return result
 
@@ -1231,10 +1237,7 @@ class DeliveryMissionManager(Node):
             self._publish_payload_mass(0.0)
 
         if goal_handle.is_cancel_requested:
-            goal_handle.canceled()
-            result.success = False
-            result.message = "Delivery mission canceled"
-            return result
+            return self._fail(goal_handle, result, "Delivery canceled")
 
         self._set_phase(MissionPhase.COMPLETED)
         result.success = True

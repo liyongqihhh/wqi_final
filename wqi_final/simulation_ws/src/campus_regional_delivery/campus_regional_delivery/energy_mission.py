@@ -179,6 +179,9 @@ class RegionalEnergyMixin:
             return
         self.phase_to("UAV_CHARGING",goal,source,"UAV")
         started = self.get_clock().now().nanoseconds
+        self.get_logger().info(
+            f"UAV charging on {source}: {data['energy_wh']['uav']:.2f} -> {target*b.capacity_wh:.2f} Wh, "
+            f"up to {b.charge_power_w:g} W input, estimated {seconds:.0f} simulation seconds")
         def charged():
             status = self.energy_data()
             if status["energy_wh"]["uav"] >= target*b.capacity_wh-.02:
@@ -189,6 +192,8 @@ class RegionalEnergyMixin:
                 raise TimeoutError("UAV charging made insufficient progress; inspect actual docking")
             return False
         self.wait(charged,goal,max(300.,seconds*20+120.))
+        elapsed = (self.get_clock().now().nanoseconds-started)/1e9
+        self.get_logger().info(f"UAV charging target reached on {source} after {elapsed:.1f} simulation seconds")
 
     def energy_finish(self):
         if self.delivery_mode=="cooperative" and self.uav_state==0:

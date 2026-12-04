@@ -9,7 +9,7 @@ from ament_index_python.packages import get_package_share_directory
 
 from campus_regional_delivery.fleet import fleet_parameters
 from campus_regional_delivery.runtime_profile import (
-    energy_for_profile,fast_profile,model_for_profile,world_for_profile)
+    FAST_CHARGE_POWER_W,energy_for_profile,fast_profile,model_for_profile,world_for_profile)
 
 
 def test_profile_is_explicit_and_unknown_values_fail():
@@ -41,9 +41,13 @@ def test_fast_speed_braking_and_smoother_agree_and_original_is_preserved(dynamic
     assert original==frozen
     assert stable["controller_server"]["ros__parameters"]["FollowPath"]["max_vel_x"]==.40
     follow=fast["controller_server"]["ros__parameters"]["FollowPath"]
-    assert follow["max_vel_x"]==.70
+    assert follow["max_vel_x"]==1.50
+    assert follow["acc_lim_x"]==.70
+    assert follow["decel_lim_x"]==-1.60
+    assert follow["max_vel_x"] / (follow["vx_samples"] - 1) <= .70 / 6
     assert follow["max_vel_theta"]==.65
-    assert follow["PredictiveCollision.safety_margin"]>=.7**2/(2*.8)+.7*.2
+    braking_distance = 1.5**2/(2*1.6) + 1.5*.2
+    assert follow["PredictiveCollision.safety_margin"]>=braking_distance
     smooth=fast["velocity_smoother"]["ros__parameters"]
     assert smooth["max_velocity"][0]==follow["max_vel_x"]
     assert smooth["max_accel"][0]==follow["acc_lim_x"]
@@ -51,7 +55,30 @@ def test_fast_speed_braking_and_smoother_agree_and_original_is_preserved(dynamic
     for name in ("local_costmap","global_costmap"):
         assert fast[name][name]["ros__parameters"]["robot_radius"]>=stable[name][name]["ros__parameters"]["robot_radius"]
         assert fast[name][name]["ros__parameters"]["resolution"]==stable[name][name]["ros__parameters"]["resolution"]
-    assert fast["collision_monitor"]["ros__parameters"]["StopZone"]["points"][0]>=.6+.7**2/(2*.8)+.7*.2
+    assert fast["local_costmap"]["local_costmap"]["ros__parameters"]["robot_radius"] == .60
+    stable_planner=stable["planner_server"]["ros__parameters"]["GridBased"]
+    fast_planner=fast["planner_server"]["ros__parameters"]["GridBased"]
+    if dynamic:
+        assert fast_planner["road_boundary_margin"]==.60
+        assert fast_planner["start_tolerance"]>=stable_planner["start_tolerance"]+.40
+        assert fast_planner["road_preferred_clearance"]>1.20
+        assert 0<fast_planner["road_edge_cost"]<fast_planner["lethal_cost"]
+        assert 0<follow["PathHeading.max_lateral_acceleration"]<follow["max_vel_x"]*.40
+        assert follow["PredictiveCollision.physical_stop_horizon"]>=1.5/abs(follow["decel_lim_x"])+.2
+        assert follow["PredictiveCollision.traffic_memory"] > follow["sim_time"]
+        occupancy=fast["global_costmap"]["global_costmap"]["ros__parameters"]["dynamic_occupancy_layer"]
+        assert occupancy["traffic_memory"] == follow["PredictiveCollision.traffic_memory"]
+        assert 0 < follow["PredictiveCollision.traffic_memory_weight"] < 1
+        assert follow["PredictiveCollision.escape_horizon"] == follow["sim_time"]
+        reverse_speed = -follow["min_vel_x"]
+        assert 0 < reverse_speed <= .30
+        assert fast["velocity_smoother"]["ros__parameters"]["min_velocity"][0] == -reverse_speed
+        rear_extent = -min(fast["collision_monitor"]["ros__parameters"]["StopZone"]["points"][::2])
+        assert rear_extent >= .60 + .2 * reverse_speed + reverse_speed**2/(2*abs(follow["decel_lim_x"]))
+    else:
+        assert fast_planner==stable_planner
+    assert FAST_CHARGE_POWER_W == 720.
+    assert fast["collision_monitor"]["ros__parameters"]["StopZone"]["points"][0]>=.6+braking_distance
 
 
 def test_only_camera_rates_change_and_all_collisions_remain():
@@ -79,7 +106,7 @@ def test_fast_world_preserves_models_and_uses_px4_supported_lockstep(tmp_path,ra
 def test_physical_drive_limit_can_deliver_configured_braking_without_changing_geometry():
     xml='<robot><link name="base"><collision name="body"/></link><gazebo><plugin filename="libgazebo_ros_diff_drive.so"><max_wheel_acceleration>0.45</max_wheel_acceleration></plugin></gazebo></robot>'
     root=ET.fromstring(model_for_profile(xml,"fast_test"))
-    assert float(root.findtext(".//max_wheel_acceleration"))==.8
+    assert float(root.findtext(".//max_wheel_acceleration"))==1.6
     assert ET.tostring(root.find("link"))==ET.tostring(ET.fromstring(xml).find("link"))
 
 

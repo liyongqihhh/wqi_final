@@ -1,3 +1,4 @@
+from concurrent.futures import Future
 from pathlib import Path
 from types import SimpleNamespace
 import time
@@ -493,6 +494,81 @@ def test_ground_drive_restores_its_stack_before_using_navigation():
     manager.set_navigation_paused.assert_called_once_with(False,None,"ugv_01")
 
 
+@pytest.mark.parametrize("traffic_at,progress_at,expected_retry",[
+    (61,0,True),       # Traffic is still close at cancellation.
+    (25,0,True),       # The crossing cleared during the same stalled detour.
+    (15,25,False),     # A later route improvement ended the affected interval.
+    (None,0,False),    # A stall without sensed traffic remains a failure.
+])
+def test_ground_stagnation_cancels_the_old_goal_before_replanning(traffic_at,progress_at,expected_retry):
+    namespace="ugv_02"
+    point=SimpleNamespace(x=60.,y=26.)
+    result=Future()
+    handle=Mock(accepted=True)
+    handle.get_result_async.return_value=result
+    clock=SimpleNamespace(nanoseconds=1_000_000_000)
+    manager=SimpleNamespace(require_dynamic_traffic=True,drive_stagnation_timeout=60.,
+        poses={namespace:SimpleNamespace(pose=SimpleNamespace(pose=SimpleNamespace(position=point)))},
+        get_clock=lambda:SimpleNamespace(now=lambda:clock),get_logger=Mock(),
+        ground_traffic_clearance=Mock(return_value=4.))
+    def finish_cancel():
+        result.set_result(SimpleNamespace(status=5))
+        confirmed=Future()
+        confirmed.set_result(object())
+        return confirmed
+    handle.cancel_goal_async.side_effect=finish_cancel
+    client=Mock()
+    client.send_goal_async.return_value=handle
+    manager.future=lambda value,*args: value.result() if isinstance(value,Future) else value
+    def wait(predicate,*args):
+        feedback=client.send_goal_async.call_args.kwargs["feedback_callback"]
+        for seconds in range(progress_at+62):
+            clock.nanoseconds=(1+seconds)*1_000_000_000
+            distance=40. if progress_at and seconds>=progress_at else 45.
+            feedback(SimpleNamespace(feedback=SimpleNamespace(distance_remaining=distance)))
+            manager.ground_traffic_clearance.return_value=1.3 if seconds==traffic_at else 4.
+            assert predicate()==(seconds==progress_at+61)
+    manager.wait=wait
+    reason,blocked=RegionalMissionManager.drive_attempt(
+        manager,namespace,[28.,22.,0.],None,client,object())
+    assert "60.0 simulation seconds" in reason and blocked is expected_retry
+    handle.cancel_goal_async.assert_called_once_with()
+    assert result.done() and manager.nav_goal is None
+
+
+@pytest.mark.parametrize("blocked,retries",[(True,2),(False,0)])
+def test_ground_replan_retries_are_bounded_and_require_dynamic_evidence(blocked,retries):
+    namespace="ugv_02"
+    manager=SimpleNamespace(delivery_mode="cooperative",uav_state=0,paused_navigation=set(),
+        poses={namespace:SimpleNamespace(pose=SimpleNamespace(pose=SimpleNamespace(
+            position=SimpleNamespace(x=60.,y=26.))))},received={namespace:time.monotonic()},
+        nav_clients={namespace:Mock(server_is_ready=lambda:True)},stop_pubs={namespace:Mock()},
+        settled=Mock(),drive_attempt=Mock(return_value=("stagnation",blocked)),
+        yield_to_ground_traffic=Mock())
+    manager.wait=lambda predicate,*args: predicate() or pytest.fail("missing pose or server")
+    with pytest.raises(RuntimeError,match="stagnation"):
+        RegionalMissionManager.drive(manager,namespace,[28.,22.,0.],None)
+    assert manager.drive_attempt.call_count==retries+1
+    assert manager.yield_to_ground_traffic.call_count==retries
+
+
+def test_ground_wait_requires_fresh_clear_traffic_for_one_simulated_second():
+    timeline=[(0.,None),(1.,1.0),(2.,3.0),(2.5,None),(3.,3.0),(4.1,3.0)]
+    state=SimpleNamespace(now=0.,clearance=None)
+    manager=SimpleNamespace(stop_pubs={"ugv_02":Mock()},settled=Mock(),get_logger=Mock(),
+        waiting_on="NAVIGATION",get_clock=lambda:SimpleNamespace(
+            now=lambda:SimpleNamespace(nanoseconds=int(state.now*1e9))),
+        ground_traffic_clearance=lambda *_:state.clearance)
+    def wait(predicate,*args):
+        for i,(now,clearance) in enumerate(timeline):
+            state.now,state.clearance=now,clearance
+            assert predicate()==(i==len(timeline)-1)
+    manager.wait=wait
+    RegionalMissionManager.yield_to_ground_traffic(manager,"ugv_02",None,1)
+    manager.settled.assert_called_once_with("ugv_02",None)
+    assert manager.waiting_on=="NAVIGATION"
+
+
 def test_uncertain_pause_is_recorded_so_failure_cleanup_can_restore_it():
     manager=SimpleNamespace(nav_clients={"ugv_00":Mock()},paused_navigation=set(),
         navigation_managers={"ugv_00":Mock(service_is_ready=lambda:True)},
@@ -538,7 +614,7 @@ def test_initial_capture_pauses_stationary_navigation_before_the_contact_window(
         manager.capture.assert_called_once_with("ugv_00",goal)
 
 
-@pytest.mark.parametrize("condition",["stable","outside","moving","stale","repeated_samples"])
+@pytest.mark.parametrize("condition",["stable","transient","outside","moving","stale","repeated_samples"])
 def test_capture_uses_new_measured_samples_and_reports_the_blocking_condition(condition):
     import json
     manager=landing_manager(age=10. if condition=="stale" else 0.)
@@ -555,9 +631,16 @@ def test_capture_uses_new_measured_samples_and_reports_the_blocking_condition(co
             linear=SimpleNamespace(x=0.,y=0.,z=0.),angular=SimpleNamespace(x=0.,y=0.,z=0.)))
     if condition=="outside":manager.uav_pose.pose.pose.position.x+=.2
     if condition=="moving":manager.uav_pose.twist.twist.linear.x=.3
+    attempts=[]
+    if condition=="transient":
+        def attach(*_):
+            attempts.append(clock.stamp)
+            return SimpleNamespace(success=len(attempts)>1,message="Both vehicles must be settled")
+        manager.future.side_effect=attach
     def wait(predicate,goal,timeout):
+        start=clock.stamp
         for i in range(21):
-            clock.stamp=10.+i*.1
+            clock.stamp=start+i*.1
             if condition!="repeated_samples":
                 for odom in (manager.poses["ugv_00"],manager.uav_pose):
                     odom.header.stamp.sec=int(clock.stamp)
@@ -565,9 +648,13 @@ def test_capture_uses_new_measured_samples_and_reports_the_blocking_condition(co
             if predicate():return
         raise TimeoutError("Timeout during UGV_PARKING; waiting for "+manager.waiting_on)
     manager.wait=wait
-    if condition=="stable":
+    if condition in ("stable","transient"):
         RegionalMissionManager.capture(manager,"ugv_00",None)
-        manager.attach.call_async.assert_called_once()
+        if condition=="transient":
+            assert manager.attach.call_async.call_count==2
+            assert attempts[1]-attempts[0]>=1.
+        else:
+            manager.attach.call_async.assert_called_once()
         manager.verify_docked.assert_called_once_with("ugv_00",None)
     else:
         with pytest.raises(TimeoutError,match="last capture observation="):
@@ -578,6 +665,49 @@ def test_capture_uses_new_measured_samples_and_reports_the_blocking_condition(co
         expected={"outside":"OUTSIDE_CAPTURE_DISTANCE","moving":"VELOCITY_LIMIT",
             "stale":"STALE_OR_MISSING_ODOMETRY","repeated_samples":"SETTLING"}
         assert report["reason"]==expected[condition]
+
+
+@pytest.mark.parametrize("capture_error",[None,RuntimeError("capture failed")])
+def test_landing_holds_the_measured_platform_until_capture_finishes(capture_error):
+    manager=landing_manager()
+    manager.park_platform=Mock()
+    manager.land=Mock()
+    manager.call=Mock()
+    manager.settled=Mock()
+    manager.phase_to=Mock()
+    manager.fly=Mock()
+    manager.height_pub=Mock()
+    manager.wait=Mock()
+    manager.shutdown_requested=False
+    manager.layout.data["flight"]["ground_approach_height"]=.8
+    namespace="ugv_00"
+    position=manager.poses[namespace].pose.pose.position
+    events=[]
+
+    def call(service,goal,request=None):
+        if service is manager.park_platform:
+            assert goal is None
+            events.append("park" if request.data else "release")
+        else:
+            events.append("land")
+
+    def capture(namespace,goal):
+        events.append("capture")
+        if capture_error:
+            raise capture_error
+
+    manager.call.side_effect=call
+    manager.fly.side_effect=lambda *_:events.append("approach")
+    manager.capture=capture
+
+    if capture_error:
+        with pytest.raises(RuntimeError,match="capture failed"):
+            RegionalMissionManager.land_at(manager,(10.,10.),None,namespace)
+    else:
+        RegionalMissionManager.land_at(manager,(10.,10.),None,namespace)
+
+    assert events==["park","approach","land","capture","release"]
+    assert manager.fly.call_args.args[0]==(position.x,position.y,.8)
 
 
 def test_readiness_identifies_the_missing_gate_instead_of_silent_preparing():

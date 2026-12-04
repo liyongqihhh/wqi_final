@@ -105,16 +105,17 @@ def test_b_localizer_provides_controller_transform_tolerance():
     assert transform.transform.translation.x == 3.0
 
 
-def test_b_drive_watchdog_stops_stale_commands_and_clock_reset():
+@pytest.mark.parametrize("maximum_forward_speed", [.40, .70])
+def test_b_drive_watchdog_stops_stale_commands_and_clock_reset(maximum_forward_speed):
     now = [1_000_000_000]
     clock = SimpleNamespace(now=lambda: SimpleNamespace(nanoseconds=now[0]))
     node = SimpleNamespace(last_command=None, last_command_ns=None,
-        command_pub=Mock(), get_clock=lambda: clock)
+        command_pub=Mock(), get_clock=lambda: clock, maximum_forward_speed=maximum_forward_speed)
     command = Twist()
     command.linear.x, command.angular.z = 9.0, 9.0
     RelayLocalizer._command(node, command)
     sent = node.command_pub.publish.call_args.args[0]
-    assert sent.linear.x == .4 and sent.angular.z == .65
+    assert sent.linear.x == maximum_forward_speed and sent.angular.z == .65
     now[0] += 600_000_000
     RelayLocalizer._watchdog(node)
     assert node.command_pub.publish.call_args.args[0].linear.x == 0

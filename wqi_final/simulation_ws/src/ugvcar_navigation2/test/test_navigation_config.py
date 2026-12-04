@@ -86,12 +86,11 @@ def test_dynamic_behavior_tree_refreshes_route_on_threat_state_change():
     )
     assert controller_recovery is not None
     assert [child.tag for child in controller_recovery] == [
-        "ClearEntireCostmap",
-        "ClearEntireCostmap",
         "Wait",
         "ComputePathToPose",
         "SelectStableDynamicPath",
     ]
+    assert controller_recovery.find("Wait").get("wait_duration") == "2.0"
     assert root.find(".//Spin") is None
     assert root.find(".//BackUp") is None
 

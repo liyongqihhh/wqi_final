@@ -11,7 +11,7 @@ from sensor_msgs.msg import BatteryState
 from std_msgs.msg import Bool, Float32, Int8, String
 from visualization_msgs.msg import Marker
 
-from uav_control.battery_model import BatteryModel, BatteryParameters
+from uav_control.battery_model import BatteryModel, BatteryParameters, PAYLOAD_FLOAT32_TOLERANCE_KG
 
 
 LANDED = 0
@@ -257,17 +257,18 @@ class BatteryManager(Node):
 
     def _payload_callback(self, message: Float32) -> None:
         payload = float(message.data)
+        maximum = self.parameters.maximum_payload_mass_kg
         if (
             not math.isfinite(payload)
             or payload < 0.0
-            or payload > self.parameters.maximum_payload_mass_kg
+            or payload > maximum + PAYLOAD_FLOAT32_TOLERANCE_KG
         ):
             self.get_logger().error(
                 f"Ignoring invalid UAV payload mass {payload!r} kg"
             )
             return
         with self.lock:
-            self.payload_mass_kg = payload
+            self.payload_mass_kg = min(payload, maximum)
 
     def _operating_state(self):
         with self.lock:

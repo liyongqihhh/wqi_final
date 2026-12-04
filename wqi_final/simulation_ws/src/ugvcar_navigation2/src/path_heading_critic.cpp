@@ -3,6 +3,7 @@
 #include <cmath>
 #include <stdexcept>
 
+#include "dwb_core/exceptions.hpp"
 #include "nav2_util/node_utils.hpp"
 #include "pluginlib/class_list_macros.hpp"
 
@@ -31,6 +32,8 @@ void PathHeadingCritic::onInit()
     node, prefix + "idle_penalty", rclcpp::ParameterValue(0.6));
   nav2_util::declare_parameter_if_not_declared(
     node, prefix + "wrong_turn_penalty", rclcpp::ParameterValue(1.0));
+  nav2_util::declare_parameter_if_not_declared(
+    node, prefix + "max_lateral_acceleration", rclcpp::ParameterValue(0.0));
   node->get_parameter(prefix + "lookahead_distance", lookahead_distance_);
   node->get_parameter(prefix + "activation_angle", activation_angle_);
   node->get_parameter(
@@ -38,10 +41,12 @@ void PathHeadingCritic::onInit()
   node->get_parameter(prefix + "translation_weight", translation_weight_);
   node->get_parameter(prefix + "idle_penalty", idle_penalty_);
   node->get_parameter(prefix + "wrong_turn_penalty", wrong_turn_penalty_);
+  node->get_parameter(prefix + "max_lateral_acceleration", max_lateral_acceleration_);
   if (
     lookahead_distance_ <= 0.0 || activation_angle_ <= 0.0 ||
     activation_linear_velocity_ < 0.0 || translation_weight_ < 0.0 ||
-    idle_penalty_ < 0.0 || wrong_turn_penalty_ < 0.0)
+    idle_penalty_ < 0.0 || wrong_turn_penalty_ < 0.0 ||
+    !std::isfinite(max_lateral_acceleration_) || max_lateral_acceleration_ < 0.0)
   {
     throw std::runtime_error("Path heading critic parameters are invalid");
   }
@@ -81,6 +86,12 @@ bool PathHeadingCritic::prepare(
 double PathHeadingCritic::scoreTrajectory(
   const dwb_msgs::msg::Trajectory2D & trajectory)
 {
+  if (
+    max_lateral_acceleration_ > 0.0 &&
+    std::abs(trajectory.velocity.x * trajectory.velocity.theta) > max_lateral_acceleration_)
+  {
+    throw dwb_core::IllegalTrajectoryException(name_, "Exceeds cornering acceleration limit");
+  }
   if (!has_target_) {
     return 0.0;
   }

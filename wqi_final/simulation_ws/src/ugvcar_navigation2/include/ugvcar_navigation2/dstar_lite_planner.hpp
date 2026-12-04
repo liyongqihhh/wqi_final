@@ -75,7 +75,10 @@ private:
   nav_msgs::msg::OccupancyGrid::ConstSharedPtr cached_road_mask_;
   rclcpp::Subscription<nav_msgs::msg::OccupancyGrid>::SharedPtr road_subscription_;
   std::vector<bool> road_allowed_;
+  std::vector<bool> road_preferred_;
   double road_radius_{0.0};
+  double road_preferred_clearance_{0.0};
+  int road_edge_cost_{0};
 };
 
 }  // namespace ugvcar_navigation2

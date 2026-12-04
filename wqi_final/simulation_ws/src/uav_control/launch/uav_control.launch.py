@@ -30,7 +30,7 @@ def generate_launch_description():
     px4_selected = IfCondition(PythonExpression([
         "'", flight_backend, "' == 'px4'"
     ]))
-    battery_config = os.path.join(
+    default_battery_config = os.path.join(
         get_package_share_directory("uav_control"),
         "config",
         "battery_model.yaml",
@@ -41,7 +41,11 @@ def generate_launch_description():
         DeclareLaunchArgument("enable_sim_velocity_aiding", default_value="false"),
         DeclareLaunchArgument("validate_dynamic_paths",default_value="false"),
         DeclareLaunchArgument("dynamic_setpoint_max_step",default_value="0.8"),
+        DeclareLaunchArgument("dynamic_path_lookahead", default_value="1.5"),
         DeclareLaunchArgument("dynamic_cruise_enabled",default_value="false"),
+        DeclareLaunchArgument("horizontal_speed_limit", default_value="0.0"),
+        DeclareLaunchArgument("horizontal_acceleration_limit", default_value="0.0"),
+        DeclareLaunchArgument("battery_config", default_value=default_battery_config),
         DeclareLaunchArgument(
             "flight_backend",
             default_value="px4",
@@ -87,7 +91,10 @@ def generate_launch_description():
                     LaunchConfiguration("enable_sim_velocity_aiding"), value_type=bool)},
                 {"validate_dynamic_paths":ParameterValue(LaunchConfiguration("validate_dynamic_paths"),value_type=bool)},
                 {"dynamic_maximum_setpoint_step":ParameterValue(LaunchConfiguration("dynamic_setpoint_max_step"),value_type=float)},
+                {"dynamic_path_lookahead":ParameterValue(LaunchConfiguration("dynamic_path_lookahead"),value_type=float)},
                 {"dynamic_cruise_enabled":ParameterValue(LaunchConfiguration("dynamic_cruise_enabled"),value_type=bool)},
+                {"horizontal_speed_limit":ParameterValue(LaunchConfiguration("horizontal_speed_limit"),value_type=float)},
+                {"horizontal_acceleration_limit":ParameterValue(LaunchConfiguration("horizontal_acceleration_limit"),value_type=float)},
             ],
             condition=px4_selected,
         ),
@@ -139,7 +146,7 @@ def generate_launch_description():
                 LaunchConfiguration("start_battery_manager"), "'.lower() == 'true'",
             ])),
             parameters=[
-                battery_config,
+                LaunchConfiguration("battery_config"),
                 {
                     "use_sim_time": use_sim_time,
                     "initial_percentage": ParameterValue(

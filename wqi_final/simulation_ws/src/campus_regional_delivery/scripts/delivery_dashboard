@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+import os
+from pathlib import Path
+
+
+def main():
+    system_schemas = Path("/usr/share/glib-2.0/schemas")
+    editor_dirs = (Path("/snap/code"), Path.home() / "snap/code", Path("/var/snap/code"))
+    gtk_variables = ("GTK_PATH", "GIO_MODULE_DIR", "GDK_PIXBUF_MODULE_FILE")
+    desktop_variables = ("GSETTINGS_SCHEMA_DIR", "XDG_DATA_DIRS", *gtk_variables)
+
+    def editor_path(value):
+        return any(Path(value).is_relative_to(root) for root in editor_dirs)
+
+    # Integrated terminals can inherit Snap library paths after losing SNAP_NAME.
+    inherited_from_editor = os.environ.get("SNAP_NAME") == "code" or any(
+        editor_path(value) for name in desktop_variables
+        for value in os.environ.get(name, "").split(":") if value
+    )
+    if inherited_from_editor and (system_schemas / "gschemas.compiled").is_file():
+        inherited = os.environ.get("XDG_DATA_DIRS", "").split(":")
+        desktop_paths = [str(Path(value)) for value in inherited if value and not editor_path(value)]
+        os.environ["GSETTINGS_SCHEMA_DIR"] = str(system_schemas)
+        os.environ["XDG_DATA_DIRS"] = ":".join(dict.fromkeys(("/usr/local/share", "/usr/share", *desktop_paths)))
+        for key in gtk_variables:
+            os.environ.pop(key, None)
+        if os.environ.get("DISPLAY"):
+            os.environ.setdefault("QT_QPA_PLATFORM", "xcb")
+
+    from campus_regional_delivery.dashboard import main as run_dashboard
+
+    return run_dashboard()
+
+if __name__ == "__main__":
+    raise SystemExit(main())

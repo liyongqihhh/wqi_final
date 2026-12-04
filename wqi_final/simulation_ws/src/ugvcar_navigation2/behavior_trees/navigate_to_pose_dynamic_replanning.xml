@@ -41,9 +41,7 @@
         <RecoveryNode number_of_retries="1" name="RecoveryFollowDynamicPath">
           <FollowPath path="{path}" controller_id="FollowPath"/>
           <Sequence name="RefreshAndReplan">
-            <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
-            <ClearEntireCostmap name="ClearGlobalCostmap-Controller" service_name="global_costmap/clear_entirely_global_costmap"/>
-            <Wait name="WaitForFreshScans" wait_duration="0.5"/>
+            <Wait name="WaitForFreshScans" wait_duration="2.0"/>
             <ComputePathToPose goal="{goal}" path="{candidate_path}" planner_id="GridBased"/>
             <SelectStableDynamicPath candidate="{candidate_path}" current="{path}" current_valid="false" selected="{path}"/>
           </Sequence>

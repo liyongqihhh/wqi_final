@@ -23,8 +23,9 @@ def test_required_mission_phases_exist():
     assert required.issubset({phase.value for phase in MissionPhase})
 
 
-def test_only_completion_and_failure_are_terminal():
+def test_completion_cancellation_and_failure_are_terminal():
     assert is_terminal(MissionPhase.COMPLETED)
+    assert is_terminal(MissionPhase.CANCELED)
     assert is_terminal(MissionPhase.FAILED)
     assert not is_terminal(MissionPhase.CRUISE)
 

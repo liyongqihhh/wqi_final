@@ -4,6 +4,7 @@ import math
 from uav_control.battery_model import (
     MissionEnergySegment,
     MissionPowerProfile,
+    PAYLOAD_FLOAT32_TOLERANCE_KG,
 )
 from uav_navigation.waypoint_navigator import Waypoint, WaypointMap
 
@@ -126,7 +127,7 @@ class MissionEnergyPlanner:
         ):
             raise ValueError("Payload masses must be finite and non-negative")
         total = sum(masses)
-        if total > self.parameters.maximum_payload_mass_kg + 1e-9:
+        if total > self.parameters.maximum_payload_mass_kg + PAYLOAD_FLOAT32_TOLERANCE_KG:
             raise ValueError(
                 f"Total payload {total:.3f} kg exceeds UAV limit "
                 f"{self.parameters.maximum_payload_mass_kg:.3f} kg"

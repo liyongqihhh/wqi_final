@@ -8,6 +8,85 @@
 namespace ugvcar_navigation2
 {
 
+bool isCurrentTrafficObservation(double signed_age, double timeout)
+{
+  // Gazebo can deliver a sensor frame before the matching 10 Hz /clock update.
+  return std::isfinite(signed_age) && signed_age >= -0.1 && signed_age <= timeout;
+}
+
+void RecentTraffic::update(
+  double now, double stamp, const std::vector<MovingCircle2D> & tracks,
+  double memory, double robot_clearance)
+{
+  if (now < last_update_ || memory <= 0.0) {
+    samples_.clear();
+    last_observation_ = -std::numeric_limits<double>::infinity();
+  }
+  last_update_ = now;
+  if (memory <= 0.0) {
+    return;
+  }
+  while (!samples_.empty() && now - samples_.front().stamp >= memory) {
+    samples_.pop_front();
+  }
+  // Sample each sensor frame at most once. At campus traffic speeds 0.4 s is
+  // less than one obstacle diameter. Subtract the age projection that the live
+  // collision predictor applies, so history contains measured positions.
+  if (!tracks.empty() && stamp <= now && now - stamp < memory &&
+    stamp - last_observation_ >= 0.4)
+  {
+    const double age = now - stamp;
+    for (const auto & track : tracks) {
+      const double radius = robot_clearance + track.radius;
+      const double x = track.x - age * track.vx;
+      const double y = track.y - age * track.vy;
+      if (radius > 0.0 && std::isfinite(radius) && std::isfinite(x) && std::isfinite(y)) {
+        samples_.push_back({stamp, x, y, 1.0 / (radius * radius), 1.0});
+      }
+    }
+    last_observation_ = stamp;
+  }
+  for (auto & sample : samples_) {
+    sample.weight = std::clamp(2.0 * (1.0 - (now - sample.stamp) / memory), 0.0, 1.0);
+  }
+}
+
+double RecentTraffic::exposure(const std::vector<TimedPoint2D> & trajectory) const
+{
+  if (samples_.empty() || trajectory.empty()) {
+    return 0.0;
+  }
+  // Sample the next three seconds equally for stopped, turning and moving
+  // candidates, independent of DWB's speed-dependent pose spacing.
+  double sum = 0.0;
+  std::size_t index = 0;
+  for (int step = 1; step <= 6; ++step) {
+    const double t = step * 0.5;
+    while (index + 1 < trajectory.size() && trajectory[index + 1].time <= t) {
+      ++index;
+    }
+    const auto & point = trajectory[index];
+    double x = point.x;
+    double y = point.y;
+    if (index + 1 < trajectory.size()) {
+      const auto & next = trajectory[index + 1];
+      const double fraction = (t - point.time) / (next.time - point.time);
+      x += fraction * (next.x - point.x);
+      y += fraction * (next.y - point.y);
+    }
+    double risk = 0.0;
+    for (const auto & sample : samples_) {
+      const double dx = x - sample.x;
+      const double dy = y - sample.y;
+      risk = std::max(
+        risk, sample.weight *
+        (1.0 - (dx * dx + dy * dy) * sample.inverse_radius_squared));
+    }
+    sum += risk;
+  }
+  return sum / 6.0;
+}
+
 double pathAlignedProgressSpeed(
   const std::vector<TimedPoint2D> & path,
   const TimedPoint2D & start,
@@ -225,6 +304,25 @@ PredictiveCollisionResult evaluatePredictiveCollision(
   }
   result.collision_exposure /= horizon;
   return result;
+}
+
+std::optional<double> trafficEscapeScore(
+  double velocity, double hold_clearance, double trajectory_clearance)
+{
+  // Use measured surface clearance. Missing tracks leave hold_clearance at
+  // infinity. Never admit reverse just to shorten or realign a global path.
+  if (velocity < -1.0e-6 && !(hold_clearance < 0.25 &&
+    std::isfinite(trajectory_clearance) && trajectory_clearance >= 0.05 &&
+    trajectory_clearance >= hold_clearance + 0.10))
+  {
+    return std::nullopt;
+  }
+  if (!(hold_clearance < 0.25)) {
+    return 0.0;
+  }
+  // When standing still is threatened, put physical clearance ahead of
+  // comfort-margin and path-progress preferences for every candidate.
+  return 3.0 * std::clamp((0.25 - trajectory_clearance) / 0.20, 0.0, 1.0);
 }
 
 double predictiveTrajectoryScore(

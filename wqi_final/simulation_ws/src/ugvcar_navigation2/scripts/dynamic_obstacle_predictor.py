@@ -31,6 +31,7 @@ from dynamic_obstacle_prediction import (
     compose_pose,
     effective_prediction_radius,
     forward_escape_guard_points,
+    obstacle_disc_points,
     plan_goal_changed,
     predicted_swept_points,
     prediction_cloud_points,
@@ -103,9 +104,8 @@ class DynamicObstaclePredictor(Node):
         # union of all future encounters. DWB evaluates the full time horizon.
         self.declare_parameter("global_prediction_horizon", 1.0)
         self.declare_parameter("global_prediction_maximum_distance", 0.45)
-        # The lethal prediction footprint includes the physical obstacle and
-        # the requested clearance. Non-lethal inflation alone does not force
-        # SmacPlanner to preserve that clearance at a moving encounter.
+        # The prediction envelope includes the obstacle radius and braking
+        # clearance. Costmap consumers choose how to score this envelope.
         self.declare_parameter("risk_point_radius", 0.65)
         self.declare_parameter("risk_disc_samples", 12)
         self.declare_parameter("risk_clear_confirmations", 5)
@@ -319,6 +319,9 @@ class DynamicObstaclePredictor(Node):
             PointCloud2,
             "/points_dynamic_predictions",
             qos_profile_sensor_data,
+        )
+        self.occupancy_points_pub = self.create_publisher(
+            PointCloud2, "points_dynamic_occupancy", qos_profile_sensor_data
         )
         self.status_pub = self.create_publisher(
             String, "/ugv/dynamic_replanning/status", 10
@@ -558,7 +561,7 @@ class DynamicObstaclePredictor(Node):
             point_cloud2.create_cloud_xyz32(source.header, points)
         )
 
-    def _publish_tracks(self, source: LaserScan, tracks) -> None:
+    def _publish_tracks(self, source: LaserScan, tracks, publish_occupancy=True) -> None:
         message = DynamicObstacleArray()
         message.header.stamp = source.header.stamp
         message.header.frame_id = "map"
@@ -575,6 +578,19 @@ class DynamicObstaclePredictor(Node):
             )
             message.obstacles.append(obstacle)
         self.dynamic_tracks_pub.publish(message)
+        if publish_occupancy and self.occupancy_points_pub.get_subscription_count():
+            points = [
+                point
+                for obstacle in message.obstacles
+                for point in obstacle_disc_points(
+                    (obstacle.position.x, obstacle.position.y),
+                    obstacle.radius,
+                    self.risk_disc_samples,
+                )
+            ]
+            self.occupancy_points_pub.publish(
+                point_cloud2.create_cloud_xyz32(message.header, points)
+            )
 
     def _scan_callback(self, message: LaserScan) -> None:
         self.scan_synchronizer.add(self._message_time(message), message)
@@ -600,7 +616,7 @@ class DynamicObstaclePredictor(Node):
             self._publish_prediction(
                 message, ()
             )
-            self._publish_tracks(message, ())
+            self._publish_tracks(message, (), publish_occupancy=False)
             self.track_count_pub.publish(Int32(data=0))
             self.status_pub.publish(String(
                 data=(

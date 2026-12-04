@@ -78,19 +78,25 @@ def fleet_parameters(original, navigation_share, namespace, peers, map_resolutio
         # ObstacleLayer accumulates old forecast points until a laser ray can
         # clear them, leaving phantom walls and trapping the planning start.
         global_["obstacle_layer"]["observation_sources"] = "scan"
-        global_["plugins"].insert(global_["plugins"].index("inflation_layer"), "prediction_layer")
+        # Inflate current tracked footprints jointly with static and peer obstacles.
+        # The braking forecast is a route preference after inflation; the local
+        # laser, predictive controller and collision monitor still gate motion.
+        global_["plugins"].insert(global_["plugins"].index("inflation_layer"), "dynamic_occupancy_layer")
+        global_["dynamic_occupancy_layer"] = {
+            "plugin": "ugvcar_navigation2::PredictionLayer",
+            "topic": f"/{namespace}/points_dynamic_occupancy", "timeout": .75}
+        global_["plugins"].append("prediction_layer")
         global_["prediction_layer"] = {
             "plugin": "ugvcar_navigation2::PredictionLayer",
-            "topic": f"/{namespace}/points_dynamic_predictions", "timeout": .75}
+            "topic": f"/{namespace}/points_dynamic_predictions", "timeout": .75,
+            "marking_cost": 180}
         # The global inflation radius includes coarse-grid padding. The road
         # footprint already includes intersecting cells plus tracking margin;
         # using the padded radius again can strand a locally safe shoulder pose
         # beyond the planner's 0.6 m start tolerance.
         data["planner_server"]["ros__parameters"]["GridBased"]["road_footprint_radius"] = local["robot_radius"]
-        # Match the costmap envelopes while retaining the physical road footprint above.
-        local["robot_radius"] = global_["robot_radius"]
-        local["inflation_layer"]["inflation_radius"] = max(
-            local["inflation_layer"]["inflation_radius"], local["robot_radius"]+.10)
+        # Coarse-grid padding belongs to global routing. Using it for local
+        # trajectory collision checks can trap a physically clear vehicle.
         # The global grid uses current occupancy; DWB scores time to collision.
         global_["update_frequency"],global_["publish_frequency"]=5.,2.
         global_["track_unknown_space"]=False
@@ -149,18 +155,18 @@ def prepare_uav_model(iris, imu_plugin, description_share, namespaces, output, v
     spec.loader.exec_module(module)
     module.verify_contact_imu_plugin(imu_plugin)
     tree = ET.parse(iris)
-    module.inject_project_plugins(tree, docking=True, visualize=visualize, relay_docking=True)
-    plugin = tree.getroot().find("model/plugin[@name='ugv_uav_docking']")
-    plugin.find("ugvModel").text = namespaces[0]
-    plugin.find("ugvLink").text = namespaces[0] + "/base_footprint"
-    # The initial aircraft is loaded on the hub vehicle, not awaiting landing.
-    # Use the plugin's strict physical capture once at model insertion so an
-    # idle, disarmed Iris cannot slide off the deck before an order arrives.
-    ET.SubElement(plugin, "autoAttach").text = "true"
-    for name in namespaces:
-        carrier = ET.SubElement(plugin, "allowedCarrier")
-        ET.SubElement(carrier, "model").text = name
-        ET.SubElement(carrier, "link").text = name + "/base_footprint"
+    module.inject_project_plugins(tree, docking=bool(namespaces), visualize=visualize, relay_docking=True)
+    if namespaces:
+        plugin = tree.getroot().find("model/plugin[@name='ugv_uav_docking']")
+        plugin.find("ugvModel").text = namespaces[0]
+        plugin.find("ugvLink").text = namespaces[0] + "/base_footprint"
+        # Keep the initially loaded aircraft on the hub deck before its first takeoff.
+        ET.SubElement(plugin, "autoAttach").text = "true"
+        ET.SubElement(plugin, "enablePlatformParking").text = "true"
+        for name in namespaces:
+            carrier = ET.SubElement(plugin, "allowedCarrier")
+            ET.SubElement(carrier, "model").text = name
+            ET.SubElement(carrier, "link").text = name + "/base_footprint"
     from campus_regional_delivery.runtime_profile import tune_cameras
     tune_cameras(tree.getroot(),execution_profile)
     ET.indent(tree, space="  ")

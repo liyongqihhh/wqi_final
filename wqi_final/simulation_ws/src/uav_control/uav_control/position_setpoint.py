@@ -2,6 +2,9 @@ import math
 from collections.abc import Iterable
 
 
+PX4_HORIZONTAL_POSITION_GAIN = .95
+
+
 def _point3(values: Iterable[float], name: str) -> tuple[float, float, float]:
     point = tuple(float(value) for value in values)
     if len(point) != 3:
@@ -64,6 +67,30 @@ def adaptive_position_setpoint(
         limited_position_setpoint(current_point, target_point, maximum_step),
         approaching,
     )
+
+
+def ramp_horizontal_setpoint(current, target, previous_velocity, speed_limit, acceleration, dt):
+    """Slew the XY velocity implied by PX4's position error and preserve target Z."""
+    desired = tuple(PX4_HORIZONTAL_POSITION_GAIN * (target[i] - current[i]) for i in range(2))
+    desired_speed = math.hypot(*desired)
+    if desired_speed > speed_limit:
+        desired = tuple(component * speed_limit / desired_speed for component in desired)
+        desired_speed = speed_limit
+    change = tuple(wanted - previous for wanted, previous in zip(desired, previous_velocity))
+    change_speed = math.hypot(*change)
+    maximum_change = acceleration * dt
+    if change_speed > maximum_change:
+        velocity = tuple(previous + delta * maximum_change / change_speed
+                         for previous, delta in zip(previous_velocity, change))
+    else:
+        velocity = desired
+    # A slowdown or a hold from the path controller is the upper speed bound.
+    speed = math.hypot(*velocity)
+    if sum(a * b for a, b in zip(velocity, desired)) <= 0.0:
+        velocity = (0.0, 0.0)
+    elif speed > desired_speed:
+        velocity = tuple(component * desired_speed / speed for component in velocity)
+    return (*(current[i] + velocity[i] / PX4_HORIZONTAL_POSITION_GAIN for i in range(2)), target[2]), velocity
 
 
 def vertical_position_setpoint(

@@ -1,6 +1,9 @@
 #ifndef UGVCAR_NAVIGATION2__PREDICTION_LAYER_HPP_
 #define UGVCAR_NAVIGATION2__PREDICTION_LAYER_HPP_
 
+#include <cstdint>
+#include <limits>
+#include <map>
 #include <mutex>
 #include <vector>
 
@@ -23,11 +26,17 @@ protected:
   void receive(sensor_msgs::msg::PointCloud2::ConstSharedPtr message);
 
 private:
+  void rememberFootprint(double stamp);
+  std::map<std::pair<double, double>, double> recent_cells_;
+  double memory_duration_{0.0};
+  double last_sample_{-std::numeric_limits<double>::infinity()};
+  double update_time_{0.0};
   std::mutex mutex_;
   sensor_msgs::msg::PointCloud2::ConstSharedPtr latest_;
   rclcpp::Subscription<sensor_msgs::msg::PointCloud2>::SharedPtr subscription_;
   std::vector<geometry_msgs::msg::Point> points_;
   double timeout_{0.75};
+  std::uint8_t marking_cost_;
 };
 }  // namespace ugvcar_navigation2
 #endif  // UGVCAR_NAVIGATION2__PREDICTION_LAYER_HPP_

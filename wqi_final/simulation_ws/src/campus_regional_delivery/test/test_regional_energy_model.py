@@ -1,4 +1,5 @@
 from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -6,6 +7,7 @@ import pytest
 from campus_regional_delivery.energy_model import (
     CargoLedger, FleetEnergyModel, NAMESPACES, charge_pose_safe, fresh_sample, load_energy_configuration,
 )
+from campus_regional_delivery.runtime_profile import FAST_CHARGE_POWER_W
 
 
 ROOT = Path(__file__).parents[2]
@@ -69,6 +71,18 @@ def test_exhausted_source_cannot_create_uav_energy_or_cross_source_reserve():
     assert fleet.uav.energy_wh<before
     assert fleet.uav.charged_energy_wh==0
     assert fleet.input_power_w==0 and fleet.charging_carrier==""
+
+
+def test_fast_charge_reaches_next_region_threshold_without_overcharging():
+    settings, air, ground, _ = configuration()
+    settings["uav_initial_soc"] = .30
+    fleet = FleetEnergyModel(settings, replace(air, charge_power_w=FAST_CHARGE_POWER_W), ground)
+    fleet.charge_target = .512
+    for _ in range(120):
+        fleet.step(1., stationary(), carrying="ugv_00", charge_allowed=True)
+    assert fleet.uav.soc == pytest.approx(.512)
+    assert fleet.cars["ugv_00"].charging_energy_wh < 174.0
+    assert fleet.status()["energy_balance_ok"]
 
 
 def test_full_target_still_debits_converter_and_idle_load_but_does_not_overcharge():

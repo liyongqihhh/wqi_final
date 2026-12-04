@@ -112,6 +112,7 @@ add_library(nav2_dynamic_obstacle_cleared_condition_bt_node SHARED
 )
 
 add_library(ugvcar_prediction_layer SHARED src/prediction_layer.cpp)
+target_link_libraries(ugvcar_prediction_layer ugvcar_navigation_algorithms)
 target_include_directories(ugvcar_prediction_layer PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)

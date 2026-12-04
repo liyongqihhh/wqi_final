@@ -1640,6 +1640,15 @@ def project_discs_to_scan(
     return ranges
 
 
+def obstacle_disc_points(center, radius: float, perimeter_samples: int):
+    """Represent a tracked obstacle footprint by its center and perimeter."""
+    x, y = center
+    return ((x, y, .20),) + tuple(
+        (x + radius * math.cos(angle), y + radius * math.sin(angle), .20)
+        for angle in (2.0 * math.pi * i / perimeter_samples for i in range(perimeter_samples))
+    )
+
+
 def prediction_cloud_points(
     centers,
     radius: float,
@@ -1664,13 +1673,5 @@ def prediction_cloud_points(
         center_x, center_y = (float(value) for value in center)
         if math.hypot(center_x, center_y) - radius <= exclusion:
             continue
-        points.append((center_x, center_y, 0.20))
-        points.extend(
-            (
-                center_x + radius * math.cos(2.0 * math.pi * index / samples),
-                center_y + radius * math.sin(2.0 * math.pi * index / samples),
-                0.20,
-            )
-            for index in range(samples)
-        )
+        points.extend(obstacle_disc_points((center_x, center_y), radius, samples))
     return tuple(points)

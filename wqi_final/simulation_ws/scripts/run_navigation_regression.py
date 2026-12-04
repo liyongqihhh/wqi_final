@@ -24,10 +24,11 @@ GOAL = dict(targets=["laboratory", "dormitory_2"], target_floors=[3, 8],
             payload_masses_kg=[0.30, 0.30], return_home=True)
 
 
-def launch_command(gui=False, rviz=False, rviz_render_driver="softpipe"):
+def launch_command(gui=False, rviz=False, rviz_render_driver="softpipe", execution_profile="stable"):
     return ["ros2", "launch", "campus_regional_delivery", "regional_campus.launch.py",
             f"gui:={str(gui).lower()}", f"rviz:={str(rviz).lower()}",
             f"rviz_render_driver:={rviz_render_driver}", "vehicle:=all",
+            f"execution_profile:={execution_profile}",
             "delivery_mode:=cooperative", "enable_energy_constraints:=true",
             "enable_dynamic_obstacles:=true", "obstacle_density:=extreme",
             "obstacle_seed:=42", "obstacle_motion:=random"]
@@ -92,6 +93,7 @@ def main(argv=None):
     parser.add_argument("--rviz", action="store_true")
     parser.add_argument("--rviz-render-driver", choices=("hardware", "softpipe", "llvmpipe"),
                         default="softpipe")
+    parser.add_argument("--execution-profile", choices=("stable", "fast_test"), default="stable")
     parser.add_argument("--keep-scene", action="store_true",
                         help="Leave the scene open for inspection after a terminal mission result.")
     parser.add_argument("--run-dir", type=Path)
@@ -100,7 +102,7 @@ def main(argv=None):
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--preflight-only", action="store_true")
     args = parser.parse_args(argv)
-    command = launch_command(args.gui, args.rviz, args.rviz_render_driver)
+    command = launch_command(args.gui, args.rviz, args.rviz_render_driver, args.execution_profile)
     if args.dry_run:
         print(json.dumps(dict(command=command, goal=GOAL), ensure_ascii=False, indent=2))
         return 0

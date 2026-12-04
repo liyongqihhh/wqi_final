@@ -27,7 +27,9 @@ from uav_control.local_cloud_guard import LocalCloudGuard, motion_clearance
 from uav_control.cloud_motion_tracker import CloudMotionTracker
 from uav_control.flight_timing import flight_deadline_expired,replan_clock,recent_cloud_candidates
 from uav_control.position_setpoint import (
+    PX4_HORIZONTAL_POSITION_GAIN,
     adaptive_position_setpoint,
+    ramp_horizontal_setpoint,
     vertical_position_setpoint,
 )
 from uav_control.safety_policy import safety_issue
@@ -65,6 +67,11 @@ class FlightActionServer(Node):
         self.declare_parameter("dynamic_maximum_setpoint_step",.8)
         self.declare_parameter("dynamic_cruise_enabled",False)
         self.dynamic_cruise_enabled=bool(self.get_parameter("dynamic_cruise_enabled").value)
+        self.horizontal_speed_limit = float(self.declare_parameter("horizontal_speed_limit", 0.0).value)
+        self.horizontal_acceleration_limit = float(self.declare_parameter("horizontal_acceleration_limit", 0.0).value)
+        limits = (self.horizontal_speed_limit, self.horizontal_acceleration_limit)
+        if not all(math.isfinite(limit) and limit >= 0.0 for limit in limits) or (0.0 in limits and any(limits)):
+            raise ValueError("Enable both horizontal flight limits with finite positive values")
         self.declare_parameter("dynamic_goal_wall_timeout",3600.)
         self.sensor_obstacle_speed=float(self.get_parameter("sensor_obstacle_speed_bound").value)
         self.sensor_response=float(self.get_parameter("sensor_response_time").value)
@@ -505,6 +512,8 @@ class FlightActionServer(Node):
         )
         started = time.monotonic()
         started_sim=self.get_clock().now().nanoseconds/1e9
+        command_time = started_sim
+        horizontal_command = (0.0, 0.0)
         effective_clearance=self.sensor_path_clearance
         last_motion_sim=started_sim
         within_tolerance_since = None
@@ -741,6 +750,8 @@ class FlightActionServer(Node):
                 hold = Twist()
                 hold.linear.x, hold.linear.y, hold.linear.z = current_position
                 self.cmd_pub.publish(hold)
+                horizontal_command = (0.0, 0.0)
+                command_time = simulation_now
                 within_tolerance_since = None
                 self.dynamic_status_pub.publish(String(
                     data=f"WAITING_FOR_VALID_SENSOR_PATH:{active_safety_issue}"
@@ -779,10 +790,22 @@ class FlightActionServer(Node):
                     navigation_target=path_lookahead_point(current_position,active_dynamic_path,.4)
                     if not guard.path_clear((current_position,navigation_target),effective_clearance):
                         navigation_target=current_position
+            cruise_step = (min(self.cruise_setpoint_step, self.dynamic_setpoint_step)
+                           if guard is not None else self.cruise_setpoint_step)
+            horizontal_error = math.dist(current_position[:2], target_position[:2])
+            velocity_cruise = False
+            if (self.horizontal_speed_limit and not (avoidance_active or vertical_segment)
+                    and horizontal_error > self.approach_slowdown_distance):
+                if guard is None or guard.first_conflict(current_position, target_position,
+                        motion_clearance(self.sensor_path_clearance, self.horizontal_speed_limit,
+                            simulation_now - guard.stamp_ns / 1e9,
+                            self.sensor_obstacle_speed, self.sensor_response, self.sensor_braking)) is None:
+                    cruise_step = self.horizontal_speed_limit / PX4_HORIZONTAL_POSITION_GAIN
+                    velocity_cruise = True
             setpoint, approaching = adaptive_position_setpoint(
                 current_position,
                 navigation_target,
-                min(self.cruise_setpoint_step,self.dynamic_setpoint_step) if guard is not None else self.cruise_setpoint_step,
+                cruise_step,
                 min(self.approach_setpoint_step,self.dynamic_setpoint_step) if guard is not None else self.approach_setpoint_step,
                 self.approach_slowdown_distance,
                 arrival_target=target_position if self.dynamic_cruise_enabled and avoidance_active else None,
@@ -795,9 +818,21 @@ class FlightActionServer(Node):
                     self.cruise_setpoint_step, self.approach_setpoint_step,
                     self.approach_slowdown_distance,
                 )
+            if self.horizontal_acceleration_limit:
+                setpoint, horizontal_command = ramp_horizontal_setpoint(
+                    current_position, setpoint, horizontal_command, self.horizontal_speed_limit,
+                    self.horizontal_acceleration_limit, min(.15, max(0.0, simulation_now - command_time)))
+                command_time = simulation_now
+                if guard is not None and not guard.path_clear((current_position, setpoint), effective_clearance):
+                    setpoint = current_position
+                    horizontal_command = (0.0, 0.0)
+                    velocity_cruise = False
             command = Twist()
             command.linear.x, command.linear.y, command.linear.z = setpoint
-            self.cmd_pub.publish(command)
+            if velocity_cruise:
+                self.cmd_pub.publish(command, horizontal_velocity=horizontal_command)
+            else:
+                self.cmd_pub.publish(command)
             if last_distance <= tolerance:
                 phase = "SETTLING"
             elif approaching and not avoidance_active and not vertical_segment:
