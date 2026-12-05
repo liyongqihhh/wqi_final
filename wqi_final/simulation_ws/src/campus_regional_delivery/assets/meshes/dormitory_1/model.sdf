@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.7">
+  <model name="dormitory_1">
+    <static>true</static>
+    <link name="body">
+      <collision name="body_collision">
+        <pose>0 0 16.000 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>14.000 10.000 32.000</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="campus_mesh">
+        <geometry>
+          <mesh>
+            <uri>model://dormitory_1/meshes/dormitory_1.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>

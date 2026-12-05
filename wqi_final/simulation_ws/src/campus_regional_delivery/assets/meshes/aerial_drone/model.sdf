@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.7">
+  <model name="aerial_drone">
+    <static>true</static>
+    <link name="body">
+      <visual name="campus_mesh">
+        <geometry>
+          <mesh>
+            <uri>model://aerial_drone/meshes/aerial_drone.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="body_collision">
+        <geometry>
+          <sphere>
+            <radius>.75</radius>
+          </sphere>
+        </geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>

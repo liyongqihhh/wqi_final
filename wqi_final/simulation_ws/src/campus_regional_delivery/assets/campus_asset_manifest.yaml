@@ -1,0 +1,1539 @@
+schema_version: 1
+frame_id: map
+map_origin:
+- -90.0
+- -80.0
+- 0.0
+resolution: 0.2
+world_bounds:
+- -90.0
+- 90.0
+- -80.0
+- 80.0
+road_building_clearance_m: 2.0
+protected_sha256:
+  campus_regional.world: aad6f9db77969116068bc55d75305d56fdf829e2dfc50c133b1bec2370ef4a7e
+  building_geometry.yaml: 2f2ae5bffb3d86b095fcc2364ce42093fad61c251be3ead58cff30c8a57e7986
+  regional_map.pgm: 8aa9054b66c16cb465a523aa90eb588258b1c5706b39c2084f5bbadd8199d943
+  regional_map.yaml: f80c0aea21942bf82fa9e650e22dcad4bb8454d35484c1606a643e36c2c904a6
+  regional_keepout.pgm: 0491163eac3878d27dd329e14b365cdd9c6fd278b3213e0b10a20adeb544318f
+  regional_keepout.yaml: 314144215e0e07d1cb0d3d0f6ce6e77dddb4b0b42d6b100e5dea920bbdad6c20
+  delivery_waypoints.yaml: 815a73d8a296014e7c82db43f78cb559ddd2e665b244e5d03885cf12fd34d668
+  uav_targets.yaml: de65b11995babc34e6628d08d532a727502e3b752545dad2ff0edc7b633d7ddd
+regions:
+  A:
+    label: 教学科研区
+    bounds:
+    - -78.0
+    - -10.0
+    - 18.0
+    - 73.0
+    color:
+    - 0.16
+    - 0.48
+    - 0.82
+    - 1.0
+    namespace: ugv_01
+    vehicle_label: UGV-01
+    depot_pose:
+    - -18.0
+    - 22.0
+    - 0.005
+    - 1.570796
+    paved_size: &id003
+    - 10.0
+    - 8.0
+    cargo_transfer:
+    - -18.0
+    - 19.0
+    - 0.6
+    sign_position:
+    - -14.0
+    - 18.0
+    targets:
+    - teaching_building
+    - library
+    - laboratory
+    - innovation_center
+  B:
+    label: 学生生活区
+    bounds:
+    - 40.0
+    - 81.0
+    - 20.0
+    - 61.0
+    color:
+    - 0.15
+    - 0.65
+    - 0.35
+    - 1.0
+    namespace: ugv_02
+    vehicle_label: UGV-02
+    depot_pose:
+    - 28.0
+    - 22.0
+    - 0.005
+    - 1.570796
+    paved_size: &id004
+    - 10.0
+    - 10.0
+    cargo_transfer:
+    - 28.0
+    - 19.0
+    - 0.6
+    sign_position:
+    - 32.0
+    - 26.0
+    targets:
+    - dormitory_1
+    - dormitory_2
+    - dormitory_3
+    - dormitory_4
+  C:
+    label: 餐饮体育区
+    bounds:
+    - -20.0
+    - 62.0
+    - -71.0
+    - -36.0
+    color:
+    - 0.82
+    - 0.3
+    - 0.18
+    - 1.0
+    namespace: ugv_03
+    vehicle_label: UGV-03
+    depot_pose:
+    - 12.0
+    - -33.0
+    - 0.005
+    - 1.570796
+    paved_size: &id005
+    - 10.0
+    - 6.0
+    cargo_transfer:
+    - 15.0
+    - -33.0
+    - 0.6
+    sign_position:
+    - 16.0
+    - -32.0
+    targets:
+    - cafeteria
+    - gymnasium
+hub:
+  label: 中央物流中心
+  namespace: ugv_00
+  vehicle_label: UGV-00
+  color:
+  - 0.45
+  - 0.5
+  - 0.58
+  - 1.0
+  depot_pose:
+  - -56.0
+  - -28.0
+  - 0.005
+  - 1.570796
+  model_name: logistics_center
+  building_center:
+  - -56.0
+  - -40.0
+  uav_pad:
+  - -56.0
+  - -28.0
+  - 0.425
+  - 1.570796
+  paved_size: &id002
+  - 16.0
+  - 8.0
+buildings:
+- building_id: teaching_building
+  building_type: teaching_building
+  label: 教学楼
+  model_name: teaching_building
+  world_pose:
+  - -62.0
+  - 62.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  dimensions:
+  - 26.0
+  - 16.0
+  - 25.6
+  floor_count: 8
+  orientation:
+  - 0.0
+  - 0.0
+  - 0.0
+  visual_mesh: meshes/teaching_building/meshes/teaching_building_v2.dae
+  collision_geometry:
+  - name: west_wing
+    pose:
+    - -10.85
+    - 0.0
+    - 12.8
+    - 0.0
+    - 0.0
+    - 0.0
+    dimensions:
+    - 4.3
+    - 16.0
+    - 25.6
+  - name: east_wing
+    pose:
+    - 10.85
+    - 0.0
+    - 12.8
+    - 0.0
+    - 0.0
+    - 0.0
+    dimensions:
+    - 4.3
+    - 16.0
+    - 25.6
+  - name: rear_wing
+    pose:
+    - 0.0
+    - 5.875
+    - 12.8
+    - 0.0
+    - 0.0
+    - 0.0
+    dimensions:
+    - 17.4
+    - 4.25
+    - 25.6
+  original_position:
+  - -62.0
+  - 62.0
+  - 0.0
+  bounds:
+  - -75.0
+  - -49.0
+  - 54.0
+  - 70.0
+  delivery_pose:
+  - -62.0
+  - 48.0
+  - 1.570796
+  asset_status: reused_v2
+  visual_bounds:
+  - - -13.3
+    - 13.3
+  - - -8.3
+    - 8.3
+  - - -0.035
+    - 26.3555
+  visual_triangles: 317740
+  fast_visual_mesh: meshes/teaching_building/meshes/teaching_building_fast.dae
+  fast_visual_triangles: 88966
+- building_id: library
+  building_type: library
+  label: 图书馆
+  model_name: library
+  world_pose:
+  - -62.0
+  - 35.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  dimensions:
+  - 18.0
+  - 14.0
+  - 22.4
+  floor_count: 7
+  orientation:
+  - 0.0
+  - 0.0
+  - 0.0
+  visual_mesh: meshes/library/meshes/library.dae
+  collision_geometry:
+  - name: body_collision
+    pose:
+    - 0.0
+    - 0.0
+    - 11.2
+    - 0.0
+    - 0.0
+    - 0.0
+    dimensions:
+    - 18.0
+    - 14.0
+    - 22.4
+  original_position:
+  - -62.0
+  - 35.0
+  - 0.0
+  bounds:
+  - -71.0
+  - -53.0
+  - 28.0
+  - 42.0
+  delivery_pose:
+  - -62.0
+  - 22.0
+  - 1.570796
+  asset_status: generated
+  visual_bounds:
+  - - -9.03
+    - 9.03
+  - - -8.105
+    - 7.03
+  - - 0.0
+    - 22.4
+  visual_triangles: 3836
+- building_id: laboratory
+  building_type: laboratory
+  label: 实验楼
+  model_name: laboratory_building
+  world_pose:
+  - -25.0
+  - 62.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  dimensions:
+  - 24.0
+  - 16.0
+  - 28.8
+  floor_count: 9
+  orientation:
+  - 0.0
+  - 0.0
+  - 0.0
+  visual_mesh: meshes/laboratory/meshes/laboratory.dae
+  collision_geometry:
+  - name: body_collision
+    pose:
+    - 0.0
+    - 0.0
+    - 14.4
+    - 0.0
+    - 0.0
+    - 0.0
+    dimensions:
+    - 24.0
+    - 16.0
+    - 28.8
+  original_position:
+  - -25.0
+  - 62.0
+  - 0.0
+  bounds:
+  - -37.0
+  - -13.0
+  - 54.0
+  - 70.0
+  delivery_pose:
+  - -25.0
+  - 48.0
+  - 1.570796
+  asset_status: generated
+  visual_bounds:
+  - - -12.03
+    - 12.03
+  - - -9.105
+    - 8.225
+  - - 0.0
+    - 28.915
+  visual_triangles: 6683
+- building_id: innovation_center
+  building_type: innovation_center
+  label: 创新中心
+  model_name: innovation_center
+  world_pose:
+  - -25.0
+  - 35.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  dimensions:
+  - 20.0
+  - 14.0
+  - 19.2
+  floor_count: 6
+  orientation:
+  - 0.0
+  - 0.0
+  - 0.0
+  visual_mesh: meshes/innovation_center/meshes/innovation_center.dae
+  collision_geometry:
+  - name: body_collision
+    pose:
+    - 0.0
+    - 0.0
+    - 9.6
+    - 0.0
+    - 0.0
+    - 0.0
+    dimensions:
+    - 20.0
+    - 14.0
+    - 19.2
+  original_position:
+  - -25.0
+  - 35.0
+  - 0.0
+  bounds:
+  - -35.0
+  - -15.0
+  - 28.0
+  - 42.0
+  delivery_pose:
+  - -25.0
+  - 22.0
+  - 1.570796
+  asset_status: generated
+  visual_bounds:
+  - - -10.03
+    - 10.03
+  - - -8.105
+    - 7.03
+  - - 0.0
+    - 19.315
+  visual_triangles: 3506
+- building_id: dormitory_1
+  building_type: dormitory
+  label: 宿舍1栋
+  model_name: dormitory_1
+  world_pose:
+  - 48.0
+  - 28.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  dimensions:
+  - 14.0
+  - 10.0
+  - 32.0
+  floor_count: 10
+  orientation:
+  - 0.0
+  - 0.0
+  - 0.0
+  visual_mesh: meshes/dormitory_1/meshes/dormitory_1.dae
+  collision_geometry:
+  - name: body_collision
+    pose:
+    - 0.0
+    - 0.0
+    - 16.0
+    - 0.0
+    - 0.0
+    - 0.0
+    dimensions:
+    - 14.0
+    - 10.0
+    - 32.0
+  original_position:
+  - 48.0
+  - 28.0
+  - 0.0
+  bounds:
+  - 41.0
+  - 55.0
+  - 23.0
+  - 33.0
+  delivery_pose:
+  - 48.0
+  - 38.0
+  - -1.570796
+  asset_status: generated
+  visual_bounds:
+  - - -7.03
+    - 7.03
+  - - -5.73
+    - 6.105
+  - - 0.0
+    - 32.115
+  visual_triangles: 6814
+- building_id: dormitory_2
+  building_type: dormitory
+  label: 宿舍2栋
+  model_name: dormitory_2
+  world_pose:
+  - 72.0
+  - 28.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  dimensions:
+  - 14.0
+  - 10.0
+  - 35.2
+  floor_count: 11
+  orientation:
+  - 0.0
+  - 0.0
+  - 0.0
+  visual_mesh: meshes/dormitory_2/meshes/dormitory_2.dae
+  collision_geometry:
+  - name: body_collision
+    pose:
+    - 0.0
+    - 0.0
+    - 17.6
+    - 0.0
+    - 0.0
+    - 0.0
+    dimensions:
+    - 14.0
+    - 10.0
+    - 35.2
+  original_position:
+  - 72.0
+  - 28.0
+  - 0.0
+  bounds:
+  - 65.0
+  - 79.0
+  - 23.0
+  - 33.0
+  delivery_pose:
+  - 72.0
+  - 38.0
+  - -1.570796
+  asset_status: generated
+  visual_bounds:
+  - - -7.03
+    - 7.03
+  - - -5.73
+    - 6.105
+  - - 0.0
+    - 35.315
+  visual_triangles: 7511
+- building_id: dormitory_3
+  building_type: dormitory
+  label: 宿舍3栋
+  model_name: dormitory_3
+  world_pose:
+  - 48.0
+  - 52.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  dimensions:
+  - 14.0
+  - 10.0
+  - 38.4
+  floor_count: 12
+  orientation:
+  - 0.0
+  - 0.0
+  - 0.0
+  visual_mesh: meshes/dormitory_3/meshes/dormitory_3.dae
+  collision_geometry:
+  - name: body_collision
+    pose:
+    - 0.0
+    - 0.0
+    - 19.2
+    - 0.0
+    - 0.0
+    - 0.0
+    dimensions:
+    - 14.0
+    - 10.0
+    - 38.4
+  original_position:
+  - 48.0
+  - 52.0
+  - 0.0
+  bounds:
+  - 41.0
+  - 55.0
+  - 47.0
+  - 57.0
+  delivery_pose:
+  - 48.0
+  - 42.0
+  - 1.570796
+  asset_status: generated
+  visual_bounds:
+  - - -7.03
+    - 7.03
+  - - -6.105
+    - 5.73
+  - - 0.0
+    - 38.515
+  visual_triangles: 9045
+- building_id: dormitory_4
+  building_type: dormitory
+  label: 宿舍4栋
+  model_name: dormitory_4
+  world_pose:
+  - 72.0
+  - 52.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  dimensions:
+  - 14.0
+  - 10.0
+  - 41.6
+  floor_count: 13
+  orientation:
+  - 0.0
+  - 0.0
+  - 0.0
+  visual_mesh: meshes/dormitory_4/meshes/dormitory_4.dae
+  collision_geometry:
+  - name: body_collision
+    pose:
+    - 0.0
+    - 0.0
+    - 20.8
+    - 0.0
+    - 0.0
+    - 0.0
+    dimensions:
+    - 14.0
+    - 10.0
+    - 41.6
+  original_position:
+  - 72.0
+  - 52.0
+  - 0.0
+  bounds:
+  - 65.0
+  - 79.0
+  - 47.0
+  - 57.0
+  delivery_pose:
+  - 72.0
+  - 42.0
+  - 1.570796
+  asset_status: generated
+  visual_bounds:
+  - - -7.03
+    - 7.03
+  - - -6.105
+    - 5.73
+  - - 0.0
+    - 41.715
+  visual_triangles: 8663
+- building_id: cafeteria
+  building_type: cafeteria
+  label: 食堂
+  model_name: cafeteria
+  world_pose:
+  - -5.0
+  - -52.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  dimensions:
+  - 22.0
+  - 14.0
+  - 16.0
+  floor_count: 5
+  orientation:
+  - 0.0
+  - 0.0
+  - 0.0
+  visual_mesh: meshes/cafeteria/meshes/cafeteria.dae
+  collision_geometry:
+  - name: body_collision
+    pose:
+    - 0.0
+    - 0.0
+    - 8.0
+    - 0.0
+    - 0.0
+    - 0.0
+    dimensions:
+    - 22.0
+    - 14.0
+    - 16.0
+  original_position:
+  - -5.0
+  - -52.0
+  - 0.0
+  bounds:
+  - -16.0
+  - 6.0
+  - -59.0
+  - -45.0
+  delivery_pose:
+  - -5.0
+  - -38.0
+  - -1.570796
+  asset_status: generated
+  visual_bounds:
+  - - -11.03
+    - 11.03
+  - - -7.03
+    - 8.15
+  - - 0.0
+    - 16.0
+  visual_triangles: 3378
+- building_id: gymnasium
+  building_type: gymnasium
+  label: 体育馆
+  model_name: gymnasium
+  world_pose:
+  - 36.0
+  - -52.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  dimensions:
+  - 24.0
+  - 16.0
+  - 9.6
+  floor_count: 3
+  orientation:
+  - 0.0
+  - 0.0
+  - 0.0
+  visual_mesh: meshes/gymnasium/meshes/gymnasium.dae
+  collision_geometry:
+  - name: body_collision
+    pose:
+    - 0.0
+    - 0.0
+    - 4.8
+    - 0.0
+    - 0.0
+    - 0.0
+    dimensions:
+    - 24.0
+    - 16.0
+    - 9.6
+  original_position:
+  - 36.0
+  - -52.0
+  - 0.0
+  bounds:
+  - 24.0
+  - 48.0
+  - -60.0
+  - -44.0
+  delivery_pose:
+  - 36.0
+  - -66.0
+  - 1.570796
+  asset_status: generated
+  visual_bounds:
+  - - -12.125
+    - 12.125
+  - - -9.105
+    - 8.84
+  - - 0.0
+    - 10.365
+  visual_triangles: 2876
+- building_id: logistics_center
+  building_type: logistics_center
+  label: 中央物流中心
+  model_name: logistics_center
+  world_pose:
+  - -56.0
+  - -40.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  dimensions:
+  - 24.0
+  - 12.0
+  - 12.8
+  floor_count: 4
+  orientation:
+  - 0.0
+  - 0.0
+  - 0.0
+  visual_mesh: meshes/logistics_center/meshes/logistics_center.dae
+  collision_geometry:
+  - name: body_collision
+    pose:
+    - 0.0
+    - 0.0
+    - 6.4
+    - 0.0
+    - 0.0
+    - 0.0
+    dimensions:
+    - 24.0
+    - 12.0
+    - 12.8
+  original_position:
+  - -56.0
+  - -40.0
+  - 0.0
+  bounds:
+  - -68.0
+  - -44.0
+  - -46.0
+  - -34.0
+  delivery_pose:
+  - -56.0
+  - -28.0
+  - 1.570796
+  asset_status: generated
+  visual_bounds:
+  - - -12.03
+    - 12.03
+  - - -6.03
+    - 7.105
+  - - 0.0
+    - 12.8
+  visual_triangles: 3894
+roads:
+- name: main_ring
+  width: 7.0
+  closed: true
+  corner_radius: 6.0
+  points:
+  - - -32.0
+    - -28.0
+  - - 36.0
+    - -28.0
+  - - 36.0
+    - 12.0
+  - - -32.0
+    - 12.0
+  sampled_points:
+  - &id001
+    - -32.0
+    - -22.0
+  - - -31.97110836003318
+    - -22.588102841977364
+  - - -31.884711682419383
+    - -23.17054193209677
+  - - -31.741642014393253
+    - -23.741708063526772
+  - - -31.54327719506772
+    - -24.296100594190538
+  - - -31.29152758609013
+    - -24.828380420955988
+  - - -30.988817673815273
+    - -25.33342139811761
+  - - -30.63806272017642
+    - -25.806359704981872
+  - - -30.242640687119284
+    - -26.242640687119284
+  - - -29.806359704981876
+    - -26.63806272017642
+  - - -29.333421398117615
+    - -26.98881767381527
+  - - -28.828380420955988
+    - -27.29152758609013
+  - - -28.29610059419054
+    - -27.54327719506772
+  - - -27.741708063526776
+    - -27.741642014393253
+  - - -27.17054193209677
+    - -27.884711682419383
+  - - -26.588102841977364
+    - -27.97110836003318
+  - - -26.0
+    - -28.0
+  - - 30.0
+    - -28.0
+  - - 30.588102841977364
+    - -27.97110836003318
+  - - 31.17054193209677
+    - -27.884711682419383
+  - - 31.741708063526772
+    - -27.741642014393253
+  - - 32.29610059419054
+    - -27.54327719506772
+  - - 32.82838042095599
+    - -27.29152758609013
+  - - 33.333421398117615
+    - -26.98881767381527
+  - - 33.80635970498187
+    - -26.63806272017642
+  - - 34.242640687119284
+    - -26.242640687119284
+  - - 34.63806272017642
+    - -25.806359704981872
+  - - 34.98881767381527
+    - -25.333421398117615
+  - - 35.291527586090126
+    - -24.828380420955988
+  - - 35.543277195067716
+    - -24.296100594190538
+  - - 35.74164201439325
+    - -23.741708063526772
+  - - 35.88471168241938
+    - -23.170541932096768
+  - - 35.971108360033185
+    - -22.588102841977364
+  - - 36.0
+    - -22.0
+  - - 36.0
+    - 6.0
+  - - 35.971108360033185
+    - 6.5881028419773635
+  - - 35.88471168241938
+    - 7.17054193209677
+  - - 35.74164201439325
+    - 7.741708063526774
+  - - 35.543277195067716
+    - 8.296100594190538
+  - - 35.29152758609013
+    - 8.828380420955986
+  - - 34.98881767381527
+    - 9.333421398117613
+  - - 34.63806272017642
+    - 9.806359704981872
+  - - 34.242640687119284
+    - 10.242640687119284
+  - - 33.80635970498187
+    - 10.638062720176421
+  - - 33.333421398117615
+    - 10.988817673815271
+  - - 32.82838042095599
+    - 11.29152758609013
+  - - 32.29610059419054
+    - 11.54327719506772
+  - - 31.741708063526772
+    - 11.741642014393253
+  - - 31.17054193209677
+    - 11.884711682419383
+  - - 30.588102841977364
+    - 11.971108360033181
+  - - 30.0
+    - 12.0
+  - - -26.0
+    - 12.0
+  - - -26.588102841977364
+    - 11.971108360033181
+  - - -27.170541932096768
+    - 11.884711682419383
+  - - -27.741708063526772
+    - 11.741642014393253
+  - - -28.296100594190538
+    - 11.54327719506772
+  - - -28.828380420955988
+    - 11.29152758609013
+  - - -29.33342139811761
+    - 10.988817673815273
+  - - -29.806359704981872
+    - 10.638062720176423
+  - - -30.242640687119284
+    - 10.242640687119286
+  - - -30.63806272017642
+    - 9.806359704981872
+  - - -30.988817673815273
+    - 9.333421398117613
+  - - -31.29152758609013
+    - 8.828380420955988
+  - - -31.54327719506772
+    - 8.29610059419054
+  - - -31.741642014393253
+    - 7.741708063526774
+  - - -31.884711682419383
+    - 7.170541932096771
+  - - -31.97110836003318
+    - 6.588102841977365
+  - - -32.0
+    - 6.000000000000001
+  - *id001
+- name: academic_entry
+  width: 6.0
+  points:
+  - - -26.0
+    - 12.0
+  - - -32.0
+    - 18.0
+  - - -35.0
+    - 22.0
+  sampled_points:
+  - - -26.0
+    - 12.0
+  - - -32.0
+    - 18.0
+  - - -35.0
+    - 22.0
+- name: academic_axis
+  width: 6.0
+  points:
+  - - -43.0
+    - 22.0
+  - - -43.0
+    - 48.0
+  sampled_points:
+  - - -43.0
+    - 22.0
+  - - -43.0
+    - 48.0
+- name: academic_south
+  width: 6.0
+  points:
+  - - -62.0
+    - 22.0
+  - - -25.0
+    - 22.0
+  sampled_points:
+  - - -62.0
+    - 22.0
+  - - -25.0
+    - 22.0
+- name: academic_north
+  width: 6.0
+  points:
+  - - -62.0
+    - 48.0
+  - - -25.0
+    - 48.0
+  sampled_points:
+  - - -62.0
+    - 48.0
+  - - -25.0
+    - 48.0
+- name: depot_a_access
+  width: 4.0
+  points:
+  - - -25.0
+    - 22.0
+  - - -18.0
+    - 22.0
+  sampled_points:
+  - - -25.0
+    - 22.0
+  - - -18.0
+    - 22.0
+- name: dormitory_entry
+  width: 6.0
+  points:
+  - - 30.0
+    - 12.0
+  - - 36.0
+    - 18.0
+  - - 60.0
+    - 18.0
+  - - 60.0
+    - 40.0
+  sampled_points:
+  - - 30.0
+    - 12.0
+  - - 36.0
+    - 18.0
+  - - 60.0
+    - 18.0
+  - - 60.0
+    - 40.0
+- name: dormitory_cross
+  width: 6.0
+  points:
+  - - 48.0
+    - 40.0
+  - - 72.0
+    - 40.0
+  sampled_points:
+  - - 48.0
+    - 40.0
+  - - 72.0
+    - 40.0
+- name: depot_b_access
+  width: 4.0
+  points:
+  - - 36.0
+    - 18.0
+  - - 28.0
+    - 22.0
+  sampled_points:
+  - - 36.0
+    - 18.0
+  - - 28.0
+    - 22.0
+- name: dormitory_1_3_access
+  width: 6.0
+  points:
+  - - 48.0
+    - 38.0
+  - - 48.0
+    - 42.0
+  sampled_points:
+  - - 48.0
+    - 38.0
+  - - 48.0
+    - 42.0
+- name: dormitory_2_4_access
+  width: 6.0
+  points:
+  - - 72.0
+    - 38.0
+  - - 72.0
+    - 42.0
+  sampled_points:
+  - - 72.0
+    - 38.0
+  - - 72.0
+    - 42.0
+- name: catering_entry
+  width: 6.0
+  points:
+  - - 0.0
+    - -28.0
+  - - 0.0
+    - -38.0
+  sampled_points:
+  - - 0.0
+    - -28.0
+  - - 0.0
+    - -38.0
+- name: catering_north
+  width: 6.0
+  points:
+  - - -5.0
+    - -38.0
+  - - 58.0
+    - -38.0
+  sampled_points:
+  - - -5.0
+    - -38.0
+  - - 58.0
+    - -38.0
+- name: gymnasium_access
+  width: 6.0
+  points:
+  - - 58.0
+    - -38.0
+  - - 58.0
+    - -66.0
+  - - 36.0
+    - -66.0
+  sampled_points:
+  - - 58.0
+    - -38.0
+  - - 58.0
+    - -66.0
+  - - 36.0
+    - -66.0
+- name: depot_c_access
+  width: 4.0
+  points:
+  - - 12.0
+    - -38.0
+  - - 12.0
+    - -33.0
+  sampled_points:
+  - - 12.0
+    - -38.0
+  - - 12.0
+    - -33.0
+- name: central_hub_access
+  width: 6.0
+  points:
+  - - -32.0
+    - -18.0
+  - - -56.0
+    - -18.0
+  - - -56.0
+    - -28.0
+  sampled_points:
+  - - -32.0
+    - -18.0
+  - - -56.0
+    - -18.0
+  - - -56.0
+    - -28.0
+paved_areas:
+- - - -56.0
+    - -28.0
+  - *id002
+- - - -18.0
+    - 22.0
+  - *id003
+- - - 28.0
+    - 22.0
+  - *id004
+- - - 12.0
+    - -33.0
+  - *id005
+- - - -62.0
+    - 48.0
+  - - 6.0
+    - 6.0
+- - - -62.0
+    - 22.0
+  - - 6.0
+    - 6.0
+- - - -25.0
+    - 48.0
+  - - 6.0
+    - 6.0
+- - - -25.0
+    - 22.0
+  - - 6.0
+    - 6.0
+- - - 48.0
+    - 38.0
+  - - 6.0
+    - 6.0
+- - - 72.0
+    - 38.0
+  - - 6.0
+    - 6.0
+- - - 48.0
+    - 42.0
+  - - 6.0
+    - 6.0
+- - - 72.0
+    - 42.0
+  - - 6.0
+    - 6.0
+- - - -5.0
+    - -38.0
+  - - 6.0
+    - 6.0
+- - - 36.0
+    - -66.0
+  - - 6.0
+    - 6.0
+uav_corridor_nodes:
+  logistics_center:
+    x: -56.0
+    y: -28.0
+  depot_a:
+    x: -18.0
+    y: 22.0
+  depot_b:
+    x: 28.0
+    y: 22.0
+  depot_c:
+    x: 12.0
+    y: -33.0
+uav_corridor_edges:
+- - logistics_center
+  - depot_a
+- - logistics_center
+  - depot_b
+- - logistics_center
+  - depot_c
+scenery_instances:
+- asset: dining_set
+  pose:
+  - -4.600000000000023
+  - -61.99999999999997
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: dining_set
+  pose:
+  - -7.40000000000002
+  - -61.99999999999997
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: planter
+  pose:
+  - -10.200000000000017
+  - -42.39999999999989
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: court
+  pose:
+  - 15.8
+  - -51.799999999999926
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: bike_rack
+  pose:
+  - 29.800000000000004
+  - -62.99999999999997
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: bench
+  pose:
+  - 27.000000000000004
+  - -62.99999999999997
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: cargo_rack
+  pose:
+  - -56.59999999999991
+  - -49.00000000000001
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: cargo_rack
+  pose:
+  - -53.7999999999999
+  - -49.00000000000001
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: sign
+  pose:
+  - -55.1999999999999
+  - -47.60000000000001
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: overhead_wire
+  pose:
+  - -79
+  - -57
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: palm
+  pose:
+  - -19.42099347086426
+  - -34.45
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: signal
+  pose:
+  - 20.57900652913574
+  - -33.480000000000004
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: pine
+  pose:
+  - 40.86758411249519
+  - -27.35274422544127
+  - 0
+  - 0
+  - 0
+  - 1.1290098598838338
+- asset: shade_tree
+  pose:
+  - 42.55
+  - -16.841986941728493
+  - 0
+  - 0
+  - 0
+  - 1.5707963267948966
+- asset: lamp
+  pose:
+  - -26.058077748097368
+  - -22.441904314049964
+  - 0
+  - 0
+  - 0
+  - -0.24543692606170212
+- asset: bench
+  pose:
+  - -19.42099347086426
+  - -22.12
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: planter
+  pose:
+  - -11.420993470864259
+  - -21.67
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: bin
+  pose:
+  - -3.4209934708642606
+  - -22.65
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: bench
+  pose:
+  - -35.461088732276004
+  - 13.852619766708754
+  - 0
+  - 0
+  - 0
+  - 2.356194490192345
+- asset: lamp
+  pose:
+  - -37.95
+  - 30.0
+  - 0
+  - 0
+  - 0
+  - 1.5707963267948966
+- asset: bench
+  pose:
+  - -37.62
+  - 38.0
+  - 0
+  - 0
+  - 0
+  - 1.5707963267948966
+- asset: planter
+  pose:
+  - -48.83
+  - 30.0
+  - 0
+  - 0
+  - 0
+  - 1.5707963267948966
+- asset: bin
+  pose:
+  - -47.85
+  - 38.0
+  - 0
+  - 0
+  - 0
+  - 1.5707963267948966
+- asset: bench
+  pose:
+  - -54.0
+  - 16.62
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: planter
+  pose:
+  - -46.0
+  - 16.17
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: bin
+  pose:
+  - -38.0
+  - 17.15
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: signal
+  pose:
+  - -38.0
+  - 43.019999999999996
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: pine
+  pose:
+  - 51.51471862576143
+  - 12.379999999999999
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: shade_tree
+  pose:
+  - 59.51471862576143
+  - 11.95
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: planter
+  pose:
+  - 11.0
+  - -43.83
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: bin
+  pose:
+  - 19.0
+  - -42.85
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: shade_tree
+  pose:
+  - 51.0
+  - -44.05
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: palm
+  pose:
+  - 43.0
+  - -32.05
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: lamp
+  pose:
+  - 51.0
+  - -32.95
+  - 0
+  - 0
+  - 0
+  - 0.0
+- asset: bin
+  pose:
+  - 53.15
+  - -54.0
+  - 0
+  - 0
+  - 0
+  - -1.5707963267948966
+- asset: signal
+  pose:
+  - 62.980000000000004
+  - -46.0
+  - 0
+  - 0
+  - 0
+  - -1.5707963267948966
+- asset: lawn
+  pose:
+  - 66.15
+  - -54.0
+  - 0
+  - 0
+  - 0
+  - -1.5707963267948966
+- asset: pine
+  pose:
+  - 63.62
+  - -62.0
+  - 0
+  - 0
+  - 0
+  - -1.5707963267948966
+- asset: shade_tree
+  pose:
+  - 54.0
+  - -72.05
+  - 0
+  - 0
+  - 0
+  - 3.141592653589793
+- asset: pine
+  pose:
+  - -56.0
+  - -12.379999999999995
+  - 0
+  - 0
+  - 0
+  - 3.141592653589793

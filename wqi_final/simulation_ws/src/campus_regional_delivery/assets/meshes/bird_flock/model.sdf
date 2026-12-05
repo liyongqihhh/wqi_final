@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.7">
+  <model name="bird_flock">
+    <static>true</static>
+    <link name="body">
+      <visual name="campus_mesh">
+        <geometry>
+          <mesh>
+            <uri>model://bird_flock/meshes/bird_flock.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>

@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.7">
+  <model name="overhead_wire">
+    <static>true</static>
+    <link name="body">
+      <visual name="campus_mesh">
+        <geometry>
+          <mesh>
+            <uri>model://overhead_wire/meshes/overhead_wire.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="pole_-1">
+        <pose>-4 0 3.5 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.13</radius>
+            <length>7.0</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="pole_1">
+        <pose>4 0 3.5 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.13</radius>
+            <length>7.0</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="wire_0">
+        <pose>0 -0.38 6.67 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>8 0.037 0.037</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="wire_1">
+        <pose>0 0 6.67 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>8 0.037 0.037</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="wire_2">
+        <pose>0 0.38 6.67 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>8 0.037 0.037</size>
+          </box>
+        </geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>

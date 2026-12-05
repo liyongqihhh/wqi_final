@@ -13,7 +13,7 @@ def traffic_config(layout,ground_reference_speed=.4,motion_mode="route"):
     if not math.isfinite(ground_reference_speed) or not .1<=ground_reference_speed<=1.5:
         raise ValueError("Ground encounter reference speed must be in [0.1, 1.5]")
     ground={
-        "A":[((-39.5,19.),(2.1,2.5)),((-28.5,22.),(0.,3.)),
+        "A":[((-39.5,22.),(0.,2.4)),((-28.5,22.),(0.,3.)),
              ((-51.,22.),(6.,0.)),((-43.,34.),(3.2,0.)),
              ((-43.,48.),(0.,3.)),((-53.,48.),(6.,0.))],
         "B":[((38.,18.),(0.,3.)),((60.,26.),(3.,0.)),

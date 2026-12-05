@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.7">
+  <model name="bike_rack">
+    <static>true</static>
+    <link name="body">
+      <visual name="campus_mesh">
+        <geometry>
+          <mesh>
+            <uri>model://bike_rack/meshes/bike_rack.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>

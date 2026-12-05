@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.7">
+  <model name="signal">
+    <static>true</static>
+    <link name="body">
+      <visual name="campus_mesh">
+        <geometry>
+          <mesh>
+            <uri>model://signal/meshes/signal.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>

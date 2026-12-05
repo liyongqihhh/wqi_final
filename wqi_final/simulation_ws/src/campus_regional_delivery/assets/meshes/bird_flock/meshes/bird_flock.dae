@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <asset>
+    <contributor>
+      <author>Blender User</author>
+      <authoring_tool>Blender 3.0.1</authoring_tool>
+    </contributor>
+    <created>2026-12-05T00:54:47</created>
+    <modified>2026-12-05T00:54:47</modified>
+    <unit name="meter" meter="1"/>
+    <up_axis>Z_UP</up_axis>
+  </asset>
+  <library_effects>
+    <effect id="ink-effect">
+      <profile_COMMON>
+        <technique sid="common">
+          <lambert>
+            <emission>
+              <color sid="emission">0 0 0 1</color>
+            </emission>
+            <diffuse>
+              <color sid="diffuse">0.055 0.085 0.1 1</color>
+            </diffuse>
+            <index_of_refraction>
+              <float sid="ior">1.45</float>
+            </index_of_refraction>
+          </lambert>
+        </technique>
+      </profile_COMMON>
+    </effect>
+    <effect id="metal-effect">
+      <profile_COMMON>
+        <technique sid="common">
+          <lambert>
+            <emission>
+              <color sid="emission">0 0 0 1</color>
+            </emission>
+            <diffuse>
+              <color sid="diffuse">0.21 0.25 0.28 1</color>
+            </diffuse>
+            <reflectivity>
+              <float sid="specular">0.45</float>
+            </reflectivity>
+            <index_of_refraction>
+              <float sid="ior">1.45</float>
+            </index_of_refraction>
+          </lambert>
+        </technique>
+      </profile_COMMON>
+    </effect>
+  </library_effects>
+  <library_images/>
+  <library_materials>
+    <material id="ink-material" name="ink">
+      <instance_effect url="#ink-effect"/>
+    </material>
+    <material id="metal-material" name="metal">
+      <instance_effect url="#metal-effect"/>
+    </material>
+  </library_materials>
+  <library_geometries>
+    <geometry id="bird_flock-mesh" name="bird_flock">
+      <mesh>
+        <source id="bird_flock-mesh-positions">
+          <float_array id="bird_flock-mesh-positions-array" count="144">-0.145 -0.05499994 -0.04999995 0.145 -0.05499994 -0.04999995 0.145 0.05499994 -0.04999995 -0.145 0.05499994 -0.04999995 -0.145 -0.05499994 0.04999995 0.145 -0.05499994 0.04999995 0.145 0.05499994 0.04999995 -0.145 0.05499994 0.04999995 0.11 0 0 0.01999998 -0.22 0.18 -0.16 -0.47 0.00999999 -0.08999997 0 0 0.11 0 0 0.01999998 0.22 0.18 -0.16 0.47 0.00999999 -0.08999997 0 0 -0.625 0.495 0.06999999 -0.335 0.495 0.06999999 -0.335 0.605 0.06999999 -0.625 0.605 0.06999999 -0.625 0.495 0.17 -0.335 0.495 0.17 -0.335 0.605 0.17 -0.625 0.605 0.17 -0.37 0.55 0.12 -0.46 0.33 0.3 -0.64 0.07999998 0.1299999 -0.57 0.55 0.12 -0.37 0.55 0.12 -0.46 0.77 0.3 -0.64 1.02 0.1299999 -0.57 0.55 0.12 -0.785 -0.575 -0.1299999 -0.495 -0.575 -0.1299999 -0.495 -0.465 -0.1299999 -0.785 -0.465 -0.1299999 -0.785 -0.575 -0.02999997 -0.495 -0.575 -0.02999997 -0.495 -0.465 -0.02999997 -0.785 -0.465 -0.02999997 -0.53 -0.52 -0.07999998 -0.62 -0.74 0.1 -0.8 -0.99 -0.06999999 -0.73 -0.52 -0.07999998 -0.53 -0.52 -0.07999998 -0.62 -0.3 0.1 -0.8 -0.04999995 -0.06999999 -0.73 -0.52 -0.07999998</float_array>
+          <technique_common>
+            <accessor source="#bird_flock-mesh-positions-array" count="48" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="bird_flock-mesh-normals">
+          <float_array id="bird_flock-mesh-normals-array" count="48">0 0 -1 0 0 1 0 -1 0 1 0 0 0 1 0 -1 0 0 0 -0.6332378 -0.7739573 0 -0.6332378 0.7739573 0 -0.6332377 -0.7739574 0 -0.6332381 0.7739571 0.7690577 -0.1278651 -0.6262593 -0.7690577 -0.1278651 0.6262593 0.7690578 -0.1278653 -0.6262593 -0.7690578 -0.1278653 0.6262593 0.7690577 -0.1278651 -0.6262595 -0.7690577 -0.1278651 0.6262594</float_array>
+          <technique_common>
+            <accessor source="#bird_flock-mesh-normals-array" count="16" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <vertices id="bird_flock-mesh-vertices">
+          <input semantic="POSITION" source="#bird_flock-mesh-positions"/>
+        </vertices>
+        <triangles material="ink-material" count="36">
+          <input semantic="VERTEX" source="#bird_flock-mesh-vertices" offset="0"/>
+          <input semantic="NORMAL" source="#bird_flock-mesh-normals" offset="1"/>
+          <p>2 0 0 0 3 0 5 1 7 1 4 1 1 2 4 2 0 2 2 3 5 3 1 3 3 4 6 4 2 4 0 5 7 5 3 5 18 0 16 0 19 0 21 1 23 1 20 1 17 2 20 2 16 2 18 3 21 3 17 3 19 4 22 4 18 4 16 5 23 5 19 5 34 0 32 0 35 0 37 1 39 1 36 1 33 2 36 2 32 2 34 3 37 3 33 3 35 4 38 4 34 4 32 5 39 5 35 5 2 0 1 0 0 0 5 1 6 1 7 1 1 2 5 2 4 2 2 3 6 3 5 3 3 4 7 4 6 4 0 5 4 5 7 5 18 0 17 0 16 0 21 1 22 1 23 1 17 2 21 2 20 2 18 3 22 3 21 3 19 4 23 4 22 4 16 5 20 5 23 5 34 0 33 0 32 0 37 1 38 1 39 1 33 2 37 2 36 2 34 3 38 3 37 3 35 4 39 4 38 4 32 5 36 5 39 5</p>
+        </triangles>
+        <triangles material="metal-material" count="12">
+          <input semantic="VERTEX" source="#bird_flock-mesh-vertices" offset="0"/>
+          <input semantic="NORMAL" source="#bird_flock-mesh-normals" offset="1"/>
+          <p>9 6 11 6 8 6 13 7 15 7 12 7 25 8 27 8 24 8 29 9 31 9 28 9 41 6 43 6 40 6 45 7 47 7 44 7 9 10 10 10 11 10 13 11 14 11 15 11 25 12 26 12 27 12 29 13 30 13 31 13 41 14 42 14 43 14 45 15 46 15 47 15</p>
+        </triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="Scene" name="Scene">
+      <node id="bird_flock" name="bird_flock" type="NODE">
+        <matrix sid="transform">1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1</matrix>
+        <instance_geometry url="#bird_flock-mesh" name="bird_flock">
+          <bind_material>
+            <technique_common>
+              <instance_material symbol="ink-material" target="#ink-material"/>
+              <instance_material symbol="metal-material" target="#metal-material"/>
+            </technique_common>
+          </bind_material>
+        </instance_geometry>
+      </node>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#Scene"/>
+  </scene>
+</COLLADA>

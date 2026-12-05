@@ -3,6 +3,7 @@ import hashlib
 import math
 from pathlib import Path
 import random
+from urllib.parse import urlsplit
 
 import yaml
 
@@ -23,6 +24,13 @@ class ObstacleRoute:
     motion_mode: str = "route"
     bounds_min: tuple[float, float, float] = ()
     bounds_max: tuple[float, float, float] = ()
+    category: str = ""
+    visual_mesh: str = ""
+    visual_scale: tuple[float, float, float] = (1., 1., 1.)
+    visual_offset_z: float = 0.
+    collision_box: tuple[float, float, float] = ()
+    orient_to_motion: bool = False
+    loop: bool = False
 
 
 def motion_seed(scenario_seed, route_name):
@@ -68,6 +76,13 @@ def load_obstacle_config(path):
             mode = str(raw.get("motion_mode", "route"))
             lower = tuple(float(v) for v in raw.get("bounds_min", ()))
             upper = tuple(float(v) for v in raw.get("bounds_max", ()))
+            category = str(raw.get("category", ""))
+            mesh = str(raw.get("visual_mesh", ""))
+            scale = tuple(float(v) for v in raw.get("visual_scale", (1.,1.,1.)))
+            offset_z = float(raw.get("visual_offset_z", 0.))
+            box = tuple(float(v) for v in raw.get("collision_box", ()))
+            orient = raw.get("orient_to_motion", False)
+            loop = raw.get("loop", False)
         except (KeyError, TypeError, ValueError) as error:
             raise ObstacleScenarioError(
                 f"Invalid obstacle route '{name}': {error}"
@@ -88,6 +103,14 @@ def load_obstacle_config(path):
             raise ObstacleScenarioError(f"Route '{name}' has invalid geometry")
         if mode not in ("route", "bounded_random"):
             raise ObstacleScenarioError(f"Route '{name}' has invalid motion mode")
+        visual_uri = urlsplit(mesh)
+        if (mesh and (visual_uri.scheme not in ("file", "model") or
+                      not visual_uri.path.lower().endswith(".dae")) or
+                len(scale) != 3 or any(not math.isfinite(v) or v <= 0 for v in scale) or
+                not math.isfinite(offset_z) or
+                (box and (len(box) != 3 or any(not math.isfinite(v) or v <= 0 for v in box))) or
+                not isinstance(orient, bool) or not isinstance(loop, bool)):
+            raise ObstacleScenarioError(f"Route '{name}' has invalid visual or collision geometry")
         if mode == "bounded_random":
             if (len(lower) != 3 or len(upper) != 3
                     or not all(math.isfinite(v) for v in (*lower, *upper))
@@ -108,6 +131,8 @@ def load_obstacle_config(path):
             activation_models=models, activation_point=activation_point,
             activation_distance=activation_distance,
             motion_mode=mode, bounds_min=lower, bounds_max=upper,
+            category=category, visual_mesh=mesh, visual_scale=scale, visual_offset_z=offset_z,
+            collision_box=box, orient_to_motion=orient, loop=loop,
         ))
     return densities, tuple(routes)
 

@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.7">
+  <model name="logistics_center">
+    <static>true</static>
+    <link name="body">
+      <collision name="body_collision">
+        <pose>0 0 6.400 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>24.000 12.000 12.800</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="campus_mesh">
+        <geometry>
+          <mesh>
+            <uri>model://logistics_center/meshes/logistics_center.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>

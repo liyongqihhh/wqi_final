@@ -1,0 +1,1568 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.7">
+  <world name="campus_regional">
+    <physics name="default_physics" type="ode">
+      <max_step_size>0.002</max_step_size>
+      <real_time_update_rate>500</real_time_update_rate>
+    </physics>
+    <light name="sun" type="directional">
+      <pose>0 0 80 0 0 0</pose>
+      <cast_shadows>true</cast_shadows>
+      <diffuse>0.9 0.9 0.85 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.4 0.2 -1</direction>
+    </light>
+    <model name="campus_ground">
+      <static>true</static>
+      <link name="ground">
+        <pose>0.000 0.000 -0.015 0 0 0</pose>
+        <collision name="collision">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>180.000 160.000 0.030</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <pose>0 0 -0.065 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>180.000 160.000 0.030</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.32 .42 .24 1</ambient>
+            <diffuse>.32 .42 .24 1</diffuse>
+          </material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_wall">
+      <static>true</static>
+      <link name="west_wall">
+        <pose>-88.000 0.000 1.250 0 0 0</pose>
+        <collision name="collision">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.400 156.000 2.500</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.400 156.000 2.500</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.450 0.450 0.420 1.000</ambient>
+            <diffuse>0.450 0.450 0.420 1.000</diffuse>
+          </material>
+        </visual>
+      </link>
+      <link name="east_wall">
+        <pose>88.000 0.000 1.250 0 0 0</pose>
+        <collision name="collision">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.400 156.000 2.500</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.400 156.000 2.500</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.450 0.450 0.420 1.000</ambient>
+            <diffuse>0.450 0.450 0.420 1.000</diffuse>
+          </material>
+        </visual>
+      </link>
+      <link name="north_wall">
+        <pose>0.000 78.000 1.250 0 0 0</pose>
+        <collision name="collision">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>176.000 0.400 2.500</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>176.000 0.400 2.500</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.450 0.450 0.420 1.000</ambient>
+            <diffuse>0.450 0.450 0.420 1.000</diffuse>
+          </material>
+        </visual>
+      </link>
+      <link name="south_wall_west">
+        <pose>-46.500 -78.000 1.250 0 0 0</pose>
+        <collision name="collision">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>83.000 0.400 2.500</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>83.000 0.400 2.500</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.450 0.450 0.420 1.000</ambient>
+            <diffuse>0.450 0.450 0.420 1.000</diffuse>
+          </material>
+        </visual>
+      </link>
+      <link name="south_wall_east">
+        <pose>46.500 -78.000 1.250 0 0 0</pose>
+        <collision name="collision">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>83.000 0.400 2.500</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>83.000 0.400 2.500</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.450 0.450 0.420 1.000</ambient>
+            <diffuse>0.450 0.450 0.420 1.000</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="teaching_building">
+      <static>true</static>
+      <pose>-62.0 62.0 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://teaching_building/meshes/teaching_building_v2.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="west_wing">
+          <pose>-10.85 0 12.8 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4.3 16 25.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="east_wing">
+          <pose>10.85 0 12.8 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4.3 16 25.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="rear_wing">
+          <pose>0 5.875 12.8 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>17.4 4.25 25.6</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="library">
+      <static>true</static>
+      <pose>-62.0 35.0 0 0 0 0</pose>
+      <link name="body">
+        <collision name="body_collision">
+          <pose>0 0 11.200 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>18.000 14.000 22.400</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://library/meshes/library.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="laboratory_building">
+      <static>true</static>
+      <pose>-25.0 62.0 0 0 0 0</pose>
+      <link name="body">
+        <collision name="body_collision">
+          <pose>0 0 14.400 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>24.000 16.000 28.800</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://laboratory/meshes/laboratory.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="innovation_center">
+      <static>true</static>
+      <pose>-25.0 35.0 0 0 0 0</pose>
+      <link name="body">
+        <collision name="body_collision">
+          <pose>0 0 9.600 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>20.000 14.000 19.200</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://innovation_center/meshes/innovation_center.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="dormitory_1">
+      <static>true</static>
+      <pose>48.0 28.0 0 0 0 0</pose>
+      <link name="body">
+        <collision name="body_collision">
+          <pose>0 0 16.000 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>14.000 10.000 32.000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://dormitory_1/meshes/dormitory_1.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="dormitory_2">
+      <static>true</static>
+      <pose>72.0 28.0 0 0 0 0</pose>
+      <link name="body">
+        <collision name="body_collision">
+          <pose>0 0 17.600 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>14.000 10.000 35.200</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://dormitory_2/meshes/dormitory_2.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="dormitory_3">
+      <static>true</static>
+      <pose>48.0 52.0 0 0 0 0</pose>
+      <link name="body">
+        <collision name="body_collision">
+          <pose>0 0 19.200 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>14.000 10.000 38.400</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://dormitory_3/meshes/dormitory_3.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="dormitory_4">
+      <static>true</static>
+      <pose>72.0 52.0 0 0 0 0</pose>
+      <link name="body">
+        <collision name="body_collision">
+          <pose>0 0 20.800 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>14.000 10.000 41.600</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://dormitory_4/meshes/dormitory_4.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="cafeteria">
+      <static>true</static>
+      <pose>-5.0 -52.0 0 0 0 0</pose>
+      <link name="body">
+        <collision name="body_collision">
+          <pose>0 0 8.000 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>22.000 14.000 16.000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://cafeteria/meshes/cafeteria.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="gymnasium">
+      <static>true</static>
+      <pose>36.0 -52.0 0 0 0 0</pose>
+      <link name="body">
+        <collision name="body_collision">
+          <pose>0 0 4.800 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>24.000 16.000 9.600</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://gymnasium/meshes/gymnasium.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="logistics_center">
+      <static>true</static>
+      <pose>-56.0 -40.0 0 0 0 0</pose>
+      <link name="body">
+        <collision name="body_collision">
+          <pose>0 0 6.400 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>24.000 12.000 12.800</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://logistics_center/meshes/logistics_center.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="regional_roads">
+      <static>true</static>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://roads/meshes/roads.dae</uri>
+            </mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+    <model name="regional_loading_markers">
+      <static>true</static>
+      <link name="body">
+        <visual name="A_bay_0_-2">
+          <pose>-18.0 20.0 0.012 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4 0.12 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.16 0.48 0.82 1.0</ambient>
+            <diffuse>0.16 0.48 0.82 1.0</diffuse>
+          </material>
+        </visual>
+        <visual name="A_bay_0_2">
+          <pose>-18.0 24.0 0.012 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4 0.12 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.16 0.48 0.82 1.0</ambient>
+            <diffuse>0.16 0.48 0.82 1.0</diffuse>
+          </material>
+        </visual>
+        <visual name="A_bay_-2_0">
+          <pose>-20.0 22.0 0.012 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.12 4 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.16 0.48 0.82 1.0</ambient>
+            <diffuse>0.16 0.48 0.82 1.0</diffuse>
+          </material>
+        </visual>
+        <visual name="A_bay_2_0">
+          <pose>-16.0 22.0 0.012 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.12 4 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.16 0.48 0.82 1.0</ambient>
+            <diffuse>0.16 0.48 0.82 1.0</diffuse>
+          </material>
+        </visual>
+        <visual name="B_bay_0_-2">
+          <pose>28.0 20.0 0.012 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4 0.12 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.15 0.65 0.35 1.0</ambient>
+            <diffuse>0.15 0.65 0.35 1.0</diffuse>
+          </material>
+        </visual>
+        <visual name="B_bay_0_2">
+          <pose>28.0 24.0 0.012 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4 0.12 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.15 0.65 0.35 1.0</ambient>
+            <diffuse>0.15 0.65 0.35 1.0</diffuse>
+          </material>
+        </visual>
+        <visual name="B_bay_-2_0">
+          <pose>26.0 22.0 0.012 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.12 4 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.15 0.65 0.35 1.0</ambient>
+            <diffuse>0.15 0.65 0.35 1.0</diffuse>
+          </material>
+        </visual>
+        <visual name="B_bay_2_0">
+          <pose>30.0 22.0 0.012 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.12 4 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.15 0.65 0.35 1.0</ambient>
+            <diffuse>0.15 0.65 0.35 1.0</diffuse>
+          </material>
+        </visual>
+        <visual name="C_bay_0_-2">
+          <pose>12.0 -35.0 0.012 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4 0.12 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.82 0.3 0.18 1.0</ambient>
+            <diffuse>0.82 0.3 0.18 1.0</diffuse>
+          </material>
+        </visual>
+        <visual name="C_bay_0_2">
+          <pose>12.0 -31.0 0.012 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4 0.12 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.82 0.3 0.18 1.0</ambient>
+            <diffuse>0.82 0.3 0.18 1.0</diffuse>
+          </material>
+        </visual>
+        <visual name="C_bay_-2_0">
+          <pose>10.0 -33.0 0.012 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.12 4 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.82 0.3 0.18 1.0</ambient>
+            <diffuse>0.82 0.3 0.18 1.0</diffuse>
+          </material>
+        </visual>
+        <visual name="C_bay_2_0">
+          <pose>14.0 -33.0 0.012 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.12 4 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.82 0.3 0.18 1.0</ambient>
+            <diffuse>0.82 0.3 0.18 1.0</diffuse>
+          </material>
+        </visual>
+        <visual name="hub_H_-1">
+          <pose>-57.0 -28.0 0.015 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.14 3 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name="hub_H_1">
+          <pose>-55.0 -28.0 0.015 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.14 3 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name="hub_H_cross">
+          <pose>-56.0 -28.0 0.015 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>2 0.14 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="regional_A_sign">
+      <static>true</static>
+      <link name="body">
+        <visual name="post">
+          <pose>-14.0 18.0 1 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.1 0.1 2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.16 0.48 0.82 1.0</ambient>
+            <diffuse>0.16 0.48 0.82 1.0</diffuse>
+          </material>
+        </visual>
+        <collision name="post_collision">
+          <pose>-14.0 18.0 1 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.1 0.1 2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="board">
+          <pose>-14.0 18.0 2 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.8 0.15 1.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.16 0.48 0.82 1.0</ambient>
+            <diffuse>0.16 0.48 0.82 1.0</diffuse>
+          </material>
+        </visual>
+        <collision name="board_collision">
+          <pose>-14.0 18.0 2 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.8 0.15 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="letter_0">
+          <pose>-14.25 17.91 2.0 0 -1.0121970114513341 0</pose>
+          <geometry>
+            <box>
+              <size>0.9433981132056605 0.025 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name="letter_1">
+          <pose>-13.75 17.91 2.0 0 1.0121970114513341 0</pose>
+          <geometry>
+            <box>
+              <size>0.9433981132056605 0.025 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name="letter_2">
+          <pose>-14.0 17.91 1.9 0 -0.0 0</pose>
+          <geometry>
+            <box>
+              <size>0.6 0.025 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="regional_B_sign">
+      <static>true</static>
+      <link name="body">
+        <visual name="post">
+          <pose>32.0 26.0 1 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.1 0.1 2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.15 0.65 0.35 1.0</ambient>
+            <diffuse>0.15 0.65 0.35 1.0</diffuse>
+          </material>
+        </visual>
+        <collision name="post_collision">
+          <pose>32.0 26.0 1 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.1 0.1 2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="board">
+          <pose>32.0 26.0 2 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.8 0.15 1.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.15 0.65 0.35 1.0</ambient>
+            <diffuse>0.15 0.65 0.35 1.0</diffuse>
+          </material>
+        </visual>
+        <collision name="board_collision">
+          <pose>32.0 26.0 2 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.8 0.15 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="letter_0">
+          <pose>31.6 25.91 2.0 0 -1.5707963267948966 0</pose>
+          <geometry>
+            <box>
+              <size>0.8 0.025 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name="letter_1">
+          <pose>31.95 25.91 2.4 0 -0.0 0</pose>
+          <geometry>
+            <box>
+              <size>0.7 0.025 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name="letter_2">
+          <pose>32.35 25.91 2.25 0 1.2490457723982544 0</pose>
+          <geometry>
+            <box>
+              <size>0.316227766016838 0.025 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name="letter_3">
+          <pose>32.0 25.91 2.05 0 3.017237659043032 0</pose>
+          <geometry>
+            <box>
+              <size>0.806225774829855 0.025 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name="letter_4">
+          <pose>32.0 25.91 1.95 0 0.12435499454676144 0</pose>
+          <geometry>
+            <box>
+              <size>0.806225774829855 0.025 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name="letter_5">
+          <pose>32.35 25.91 1.75 0 1.892546881191539 0</pose>
+          <geometry>
+            <box>
+              <size>0.316227766016838 0.025 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name="letter_6">
+          <pose>31.95 25.91 1.6 0 -3.141592653589793 0</pose>
+          <geometry>
+            <box>
+              <size>0.7 0.025 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="regional_C_sign">
+      <static>true</static>
+      <link name="body">
+        <visual name="post">
+          <pose>16.0 -32.0 1 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.1 0.1 2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.82 0.3 0.18 1.0</ambient>
+            <diffuse>0.82 0.3 0.18 1.0</diffuse>
+          </material>
+        </visual>
+        <collision name="post_collision">
+          <pose>16.0 -32.0 1 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.1 0.1 2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="board">
+          <pose>16.0 -32.0 2 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.8 0.15 1.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.82 0.3 0.18 1.0</ambient>
+            <diffuse>0.82 0.3 0.18 1.0</diffuse>
+          </material>
+        </visual>
+        <collision name="board_collision">
+          <pose>16.0 -32.0 2 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.8 0.15 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="letter_0">
+          <pose>16.0 -32.09 2.4 0 -3.141592653589793 0</pose>
+          <geometry>
+            <box>
+              <size>0.8 0.025 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name="letter_1">
+          <pose>15.6 -32.09 2.0 0 1.5707963267948966 0</pose>
+          <geometry>
+            <box>
+              <size>0.8 0.025 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name="letter_2">
+          <pose>16.0 -32.09 1.6 0 -0.0 0</pose>
+          <geometry>
+            <box>
+              <size>0.8 0.025 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <scene>
+      <ambient>.60 .64 .69 1</ambient>
+      <background>.68 .76 .85 1</background>
+      <grid>false</grid>
+      <origin_visual>false</origin_visual>
+      <shadows>true</shadows>
+    </scene>
+    <gui>
+      <camera name="campus_overview">
+        <pose>-119 -142 121 0 0.59 0.87</pose>
+        <view_controller>orbit</view_controller>
+      </camera>
+    </gui>
+    <light name="campus_fill" type="directional">
+      <direction>.54 .60 -.81</direction>
+      <diffuse>.28 .31 .37 1</diffuse>
+      <specular>0 0 0 1</specular>
+      <cast_shadows>false</cast_shadows>
+    </light>
+    <model name="campus_dining_set_00">
+      <static>true</static>
+      <pose>-4.6 -62 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://dining_set/meshes/dining_set.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_dining_set_01">
+      <static>true</static>
+      <pose>-7.4 -62 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://dining_set/meshes/dining_set.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_planter_02">
+      <static>true</static>
+      <pose>-10.2 -42.4 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://planter/meshes/planter.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_court_03">
+      <static>true</static>
+      <pose>15.8 -51.8 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://court/meshes/court.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_bike_rack_04">
+      <static>true</static>
+      <pose>29.8 -63 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://bike_rack/meshes/bike_rack.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_bench_05">
+      <static>true</static>
+      <pose>27 -63 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://bench/meshes/bench.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_cargo_rack_06">
+      <static>true</static>
+      <pose>-56.6 -49 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://cargo_rack/meshes/cargo_rack.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_cargo_rack_07">
+      <static>true</static>
+      <pose>-53.8 -49 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://cargo_rack/meshes/cargo_rack.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_sign_08">
+      <static>true</static>
+      <pose>-55.2 -47.6 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://sign/meshes/sign.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_overhead_wire_09">
+      <static>true</static>
+      <pose>-79 -57 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://overhead_wire/meshes/overhead_wire.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="pole_-1">
+          <pose>-4 0 3.5 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.13</radius>
+              <length>7.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="pole_1">
+          <pose>4 0 3.5 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.13</radius>
+              <length>7.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="wire_0">
+          <pose>0 -0.38 6.67 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>8 0.037 0.037</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="wire_1">
+          <pose>0 0 6.67 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>8 0.037 0.037</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="wire_2">
+          <pose>0 0.38 6.67 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>8 0.037 0.037</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="campus_palm_10">
+      <static>true</static>
+      <pose>-19.421 -34.45 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://palm/meshes/palm.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="trunk">
+          <pose>0 0 1.52 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.16</radius>
+              <length>3.04</length>
+            </cylinder>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="campus_signal_11">
+      <static>true</static>
+      <pose>20.579 -33.48 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://signal/meshes/signal.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_pine_12">
+      <static>true</static>
+      <pose>40.8676 -27.3527 0 0 0 1.12901</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://pine/meshes/pine.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="trunk">
+          <pose>0 0 1.52 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.16</radius>
+              <length>3.04</length>
+            </cylinder>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="campus_shade_tree_13">
+      <static>true</static>
+      <pose>42.55 -16.842 0 0 0 1.5708</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://shade_tree/meshes/shade_tree.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="trunk">
+          <pose>0 0 1.52 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.16</radius>
+              <length>3.04</length>
+            </cylinder>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="campus_lamp_14">
+      <static>true</static>
+      <pose>-26.0581 -22.4419 0 0 0 -0.245437</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://lamp/meshes/lamp.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_bench_15">
+      <static>true</static>
+      <pose>-19.421 -22.12 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://bench/meshes/bench.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_planter_16">
+      <static>true</static>
+      <pose>-11.421 -21.67 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://planter/meshes/planter.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_bin_17">
+      <static>true</static>
+      <pose>-3.42099 -22.65 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://bin/meshes/bin.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_bench_18">
+      <static>true</static>
+      <pose>-35.4611 13.8526 0 0 0 2.35619</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://bench/meshes/bench.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_lamp_19">
+      <static>true</static>
+      <pose>-37.95 30 0 0 0 1.5708</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://lamp/meshes/lamp.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_bench_20">
+      <static>true</static>
+      <pose>-37.62 38 0 0 0 1.5708</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://bench/meshes/bench.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_planter_21">
+      <static>true</static>
+      <pose>-48.83 30 0 0 0 1.5708</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://planter/meshes/planter.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_bin_22">
+      <static>true</static>
+      <pose>-47.85 38 0 0 0 1.5708</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://bin/meshes/bin.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_bench_23">
+      <static>true</static>
+      <pose>-54 16.62 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://bench/meshes/bench.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_planter_24">
+      <static>true</static>
+      <pose>-46 16.17 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://planter/meshes/planter.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_bin_25">
+      <static>true</static>
+      <pose>-38 17.15 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://bin/meshes/bin.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_signal_26">
+      <static>true</static>
+      <pose>-38 43.02 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://signal/meshes/signal.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_pine_27">
+      <static>true</static>
+      <pose>51.5147 12.38 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://pine/meshes/pine.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="trunk">
+          <pose>0 0 1.52 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.16</radius>
+              <length>3.04</length>
+            </cylinder>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="campus_shade_tree_28">
+      <static>true</static>
+      <pose>59.5147 11.95 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://shade_tree/meshes/shade_tree.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="trunk">
+          <pose>0 0 1.52 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.16</radius>
+              <length>3.04</length>
+            </cylinder>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="campus_planter_29">
+      <static>true</static>
+      <pose>11 -43.83 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://planter/meshes/planter.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_bin_30">
+      <static>true</static>
+      <pose>19 -42.85 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://bin/meshes/bin.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_shade_tree_31">
+      <static>true</static>
+      <pose>51 -44.05 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://shade_tree/meshes/shade_tree.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="trunk">
+          <pose>0 0 1.52 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.16</radius>
+              <length>3.04</length>
+            </cylinder>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="campus_palm_32">
+      <static>true</static>
+      <pose>43 -32.05 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://palm/meshes/palm.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="trunk">
+          <pose>0 0 1.52 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.16</radius>
+              <length>3.04</length>
+            </cylinder>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="campus_lamp_33">
+      <static>true</static>
+      <pose>51 -32.95 0 0 0 0</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://lamp/meshes/lamp.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_bin_34">
+      <static>true</static>
+      <pose>53.15 -54 0 0 0 -1.5708</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://bin/meshes/bin.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_signal_35">
+      <static>true</static>
+      <pose>62.98 -46 0 0 0 -1.5708</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://signal/meshes/signal.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_lawn_36">
+      <static>true</static>
+      <pose>66.15 -54 0 0 0 -1.5708</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://lawn/meshes/lawn.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="campus_pine_37">
+      <static>true</static>
+      <pose>63.62 -62 0 0 0 -1.5708</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://pine/meshes/pine.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="trunk">
+          <pose>0 0 1.52 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.16</radius>
+              <length>3.04</length>
+            </cylinder>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="campus_shade_tree_38">
+      <static>true</static>
+      <pose>54 -72.05 0 0 0 3.14159</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://shade_tree/meshes/shade_tree.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="trunk">
+          <pose>0 0 1.52 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.16</radius>
+              <length>3.04</length>
+            </cylinder>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="campus_pine_39">
+      <static>true</static>
+      <pose>-56 -12.38 0 0 0 3.14159</pose>
+      <link name="body">
+        <visual name="campus_mesh">
+          <geometry>
+            <mesh>
+              <uri>model://pine/meshes/pine.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="trunk">
+          <pose>0 0 1.52 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.16</radius>
+              <length>3.04</length>
+            </cylinder>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+  </world>
+</sdf>

@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <asset>
+    <contributor>
+      <author>Blender User</author>
+      <authoring_tool>Blender 3.0.1</authoring_tool>
+    </contributor>
+    <created>2026-12-05T00:54:46</created>
+    <modified>2026-12-05T00:54:46</modified>
+    <unit name="meter" meter="1"/>
+    <up_axis>Z_UP</up_axis>
+  </asset>
+  <library_effects>
+    <effect id="wood-effect">
+      <profile_COMMON>
+        <technique sid="common">
+          <lambert>
+            <emission>
+              <color sid="emission">0 0 0 1</color>
+            </emission>
+            <diffuse>
+              <color sid="diffuse">0.38 0.22 0.12 1</color>
+            </diffuse>
+            <index_of_refraction>
+              <float sid="ior">1.45</float>
+            </index_of_refraction>
+          </lambert>
+        </technique>
+      </profile_COMMON>
+    </effect>
+    <effect id="leaves-effect">
+      <profile_COMMON>
+        <technique sid="common">
+          <lambert>
+            <emission>
+              <color sid="emission">0 0 0 1</color>
+            </emission>
+            <diffuse>
+              <color sid="diffuse">0.1 0.32 0.17 1</color>
+            </diffuse>
+            <index_of_refraction>
+              <float sid="ior">1.45</float>
+            </index_of_refraction>
+          </lambert>
+        </technique>
+      </profile_COMMON>
+    </effect>
+    <effect id="lime-effect">
+      <profile_COMMON>
+        <technique sid="common">
+          <lambert>
+            <emission>
+              <color sid="emission">0 0 0 1</color>
+            </emission>
+            <diffuse>
+              <color sid="diffuse">0.35 0.56 0.22 1</color>
+            </diffuse>
+            <index_of_refraction>
+              <float sid="ior">1.45</float>
+            </index_of_refraction>
+          </lambert>
+        </technique>
+      </profile_COMMON>
+    </effect>
+  </library_effects>
+  <library_images/>
+  <library_materials>
+    <material id="wood-material" name="wood">
+      <instance_effect url="#wood-effect"/>
+    </material>
+    <material id="leaves-material" name="leaves">
+      <instance_effect url="#leaves-effect"/>
+    </material>
+    <material id="lime-material" name="lime">
+      <instance_effect url="#lime-effect"/>
+    </material>
+  </library_materials>
+  <library_geometries>
+    <geometry id="palm-mesh" name="palm">
+      <mesh>
+        <source id="palm-mesh-positions">
+          <float_array id="palm-mesh-positions-array" count="162">0.16 0 0 0.1225671 0.102846 0 0.02778369 0.1575692 0 -0.07999998 0.1385641 0 -0.1503508 0.0547232 0 -0.1503508 -0.0547232 0 -0.07999998 -0.1385641 0 0.02778369 -0.1575692 0 0.1225671 -0.102846 0 0.09279996 0 4.185 0.07108891 0.05965065 4.185 0.01611453 0.09139013 4.185 -0.04639995 0.08036714 4.185 -0.08720344 0.03173947 4.185 -0.08720344 -0.03173947 4.185 -0.04639995 -0.08036714 4.185 0.01611453 -0.09139013 4.185 0.07108891 -0.05965065 4.185 0 0 4.65 0.73 -0.21 4.84 1.45 0 4.36 0.73 0.21 4.84 0 0 4.65 0.6941978 0.3083656 4.84 1.110764 0.9320421 4.36 0.4242271 0.6301043 4.84 0 0 4.65 0.3335728 0.6824436 4.84 0.2517899 1.427971 4.36 -0.08004641 0.7553758 4.84 0 0 4.65 -0.1831346 0.7371985 4.84 -0.725 1.255737 4.36 -0.5468654 0.5271986 4.84 0 0 4.65 -0.6141514 0.4470102 4.84 -1.362554 0.4959292 4.36 -0.7577999 0.05233925 4.84 0 0 4.65 -0.7577999 -0.05233925 4.84 -1.362554 -0.4959292 4.36 -0.6141514 -0.4470102 4.84 0 0 4.65 -0.5468654 -0.5271986 4.84 -0.725 -1.255737 4.36 -0.1831346 -0.7371985 4.84 0 0 4.65 -0.08004641 -0.7553758 4.84 0.2517899 -1.427971 4.36 0.3335728 -0.6824436 4.84 0 0 4.65 0.4242271 -0.6301043 4.84 1.110764 -0.9320421 4.36 0.6941978 -0.3083656 4.84</float_array>
+          <technique_common>
+            <accessor source="#palm-mesh-positions-array" count="54" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="palm-mesh-normals">
+          <float_array id="palm-mesh-normals-array" count="126">0 0 -1 3.15627e-6 0 1 0.9395858 0.3419811 0.01508724 0.4999432 0.8659268 0.01508724 -0.1736284 0.9846957 0.01508724 -0.7659573 0.6427145 0.01508724 -0.9998862 0 0.01508724 -0.7659572 -0.6427145 0.01508724 -0.1736284 -0.9846957 0.01508724 0.4999431 -0.8659269 0.01508724 0.9395857 -0.3419813 0.01508724 -0.2518826 0 0.9677578 -0.1929535 -0.1619068 0.9677579 -0.04373961 -0.2480556 0.9677579 0.125942 -0.2181364 0.9677578 0.2366921 -0.08614879 0.9677578 0.2366916 0.08614879 0.9677579 0.125942 0.2181364 0.9677578 -0.04373961 0.2480556 0.9677579 -0.1929542 0.1619067 0.9677577 0 0 1 -2.87649e-6 0 1 -5.93185e-6 0 1 2.87649e-6 0 1 0.9395856 0.3419814 0.01508724 0.4999432 0.8659269 0.01508724 -0.1736285 0.9846957 0.01508724 -0.7659572 0.6427145 0.01508724 -0.9998863 0 0.01508724 -0.7659573 -0.6427145 0.01508724 -0.1736285 -0.9846957 0.01508724 0.4999433 -0.8659268 0.01508724 0.9395858 -0.341981 0.01508724 0.5546997 0 0.8320507 0.4249252 0.3565542 0.8320502 0.09632265 0.5462731 0.8320503 -0.277349 0.4803846 0.8320506 -0.5212469 0.1897188 0.8320507 -0.5212473 -0.1897188 0.8320506 -0.277349 -0.4803846 0.8320506 0.09632265 -0.5462731 0.8320503 0.4249252 -0.3565542 0.8320502</float_array>
+          <technique_common>
+            <accessor source="#palm-mesh-normals-array" count="42" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <vertices id="palm-mesh-vertices">
+          <input semantic="POSITION" source="#palm-mesh-positions"/>
+        </vertices>
+        <triangles material="wood-material" count="32">
+          <input semantic="VERTEX" source="#palm-mesh-vertices" offset="0"/>
+          <input semantic="NORMAL" source="#palm-mesh-normals" offset="1"/>
+          <p>7 0 5 0 3 0 10 1 14 1 16 1 1 2 9 2 0 2 2 3 10 3 1 3 3 4 11 4 2 4 4 5 12 5 3 5 5 6 13 6 4 6 6 7 14 7 5 7 7 8 15 8 6 8 8 9 16 9 7 9 0 10 17 10 8 10 0 0 8 0 7 0 7 0 6 0 5 0 5 0 4 0 3 0 3 0 2 0 1 0 1 0 0 0 3 0 0 0 7 0 3 0 17 20 9 20 10 20 10 21 11 21 12 21 12 20 13 20 10 20 13 22 14 22 10 22 14 23 15 23 16 23 16 20 17 20 10 20 1 24 10 24 9 24 2 25 11 25 10 25 3 26 12 26 11 26 4 27 13 27 12 27 5 28 14 28 13 28 6 29 15 29 14 29 7 30 16 30 15 30 8 31 17 31 16 31 0 32 9 32 17 32</p>
+        </triangles>
+        <triangles material="leaves-material" count="6">
+          <input semantic="VERTEX" source="#palm-mesh-vertices" offset="0"/>
+          <input semantic="NORMAL" source="#palm-mesh-normals" offset="1"/>
+          <p>19 11 21 11 18 11 31 14 33 14 30 14 43 17 45 17 42 17 19 33 20 33 21 33 31 36 32 36 33 36 43 39 44 39 45 39</p>
+        </triangles>
+        <triangles material="lime-material" count="12">
+          <input semantic="VERTEX" source="#palm-mesh-vertices" offset="0"/>
+          <input semantic="NORMAL" source="#palm-mesh-normals" offset="1"/>
+          <p>23 12 25 12 22 12 27 13 29 13 26 13 35 15 37 15 34 15 39 16 41 16 38 16 47 18 49 18 46 18 51 19 53 19 50 19 23 34 24 34 25 34 27 35 28 35 29 35 35 37 36 37 37 37 39 38 40 38 41 38 47 40 48 40 49 40 51 41 52 41 53 41</p>
+        </triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="Scene" name="Scene">
+      <node id="palm" name="palm" type="NODE">
+        <matrix sid="transform">1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1</matrix>
+        <instance_geometry url="#palm-mesh" name="palm">
+          <bind_material>
+            <technique_common>
+              <instance_material symbol="wood-material" target="#wood-material"/>
+              <instance_material symbol="leaves-material" target="#leaves-material"/>
+              <instance_material symbol="lime-material" target="#lime-material"/>
+            </technique_common>
+          </bind_material>
+        </instance_geometry>
+      </node>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#Scene"/>
+  </scene>
+</COLLADA>

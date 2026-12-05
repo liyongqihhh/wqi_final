@@ -35,7 +35,8 @@ def prepare(context):
     return [IncludeLaunchDescription(PythonLaunchDescriptionSource(str(share/"launch/regional_campus.launch.py")),
         launch_arguments={"vehicle":value("vehicle"),"uav":"false","delivery_mode":"ugv_only",
             "start_mission_manager":"false","rviz_config":str(config),"gui":value("gui"),
-            "rviz":value("rviz"),"rmw_implementation":value("rmw_implementation")}.items())]
+            "rviz":value("rviz"),"rmw_implementation":value("rmw_implementation"),
+            "campus_visual_version":LaunchConfiguration("campus_visual_version",default="v2").perform(context)}.items())]
 
 
 def generate_launch_description():
@@ -43,6 +44,7 @@ def generate_launch_description():
         DeclareLaunchArgument("vehicle",default_value="ugv_00",choices=["ugv_00","ugv_01","ugv_02","ugv_03"]),
         DeclareLaunchArgument("gui",default_value="false"),
         DeclareLaunchArgument("rviz",default_value="true"),
+        DeclareLaunchArgument("campus_visual_version",default_value="v2",choices=["original","v2"]),
         DeclareLaunchArgument("rmw_implementation",default_value=EnvironmentVariable(
             "RMW_IMPLEMENTATION",default_value="rmw_cyclonedds_cpp")),
         OpaqueFunction(function=prepare),

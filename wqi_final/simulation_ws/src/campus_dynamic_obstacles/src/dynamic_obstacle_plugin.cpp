@@ -25,6 +25,9 @@ public:
       sdf->Get<double>("arrival_tolerance") : 0.25;
     max_acceleration_ = sdf->HasElement("max_acceleration") ?
       sdf->Get<double>("max_acceleration") : 1.2;
+    orient_to_motion_ = sdf->HasElement("orient_to_motion") &&
+      sdf->Get<bool>("orient_to_motion");
+    loop_ = sdf->HasElement("loop") && sdf->Get<bool>("loop");
     speed_ = std::max(0.01, speed_);
     tolerance_ = std::max(0.05, tolerance_);
     max_acceleration_ = std::max(0.1, max_acceleration_);
@@ -76,6 +79,10 @@ public:
 private:
   void AdvanceTarget()
   {
+    if (loop_) {
+      target_index_ = (target_index_ + 1U) % waypoints_.size();
+      return;
+    }
     if (forward_) {
       if (target_index_ + 1U >= waypoints_.size()) {
         forward_ = false;
@@ -89,6 +96,17 @@ private:
     } else {
       --target_index_;
     }
+  }
+
+  void AimAlongVelocity(const ignition::math::Vector3d & velocity)
+  {
+    double turn = 0.;
+    if (orient_to_motion_ && std::hypot(velocity.X(), velocity.Y()) >= .065) {
+      const double target = std::atan2(velocity.Y(), velocity.X());
+      const double delta = target - model_->WorldPose().Rot().Yaw();
+      turn = std::clamp(3. * std::atan2(std::sin(delta), std::cos(delta)), -1.35, 1.35);
+    }
+    model_->SetAngularVel({0., 0., turn});
   }
 
   void OnUpdate(const common::UpdateInfo & info)
@@ -131,7 +149,7 @@ private:
         {position.X(), position.Y(), position.Z()},
         {velocity.X(), velocity.Y(), velocity.Z()}, dt);
       model_->SetLinearVel({next[0], next[1], next[2]});
-      model_->SetAngularVel(ignition::math::Vector3d::Zero);
+      AimAlongVelocity({next[0], next[1], next[2]});
       return;
     }
     auto delta = waypoints_[target_index_] - position;
@@ -163,7 +181,7 @@ private:
     }
     velocity += change;
     model_->SetLinearVel(velocity);
-    model_->SetAngularVel(ignition::math::Vector3d::Zero);
+    AimAlongVelocity(velocity);
   }
 
   physics::ModelPtr model_;
@@ -172,6 +190,8 @@ private:
   std::vector<ignition::math::Vector3d> waypoints_;
   std::size_t target_index_{1U};
   bool forward_{true};
+  bool orient_to_motion_{false};
+  bool loop_{false};
   double speed_{0.4};
   double tolerance_{0.25};
   double max_acceleration_{1.2};

@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.7">
+  <model name="cafeteria">
+    <static>true</static>
+    <link name="body">
+      <collision name="body_collision">
+        <pose>0 0 8.000 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>22.000 14.000 16.000</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="campus_mesh">
+        <geometry>
+          <mesh>
+            <uri>model://cafeteria/meshes/cafeteria.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>

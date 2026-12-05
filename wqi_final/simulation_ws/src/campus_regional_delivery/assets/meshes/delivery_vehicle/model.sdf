@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.7">
+  <model name="delivery_vehicle">
+    <static>true</static>
+    <link name="body">
+      <visual name="campus_mesh">
+        <geometry>
+          <mesh>
+            <uri>model://delivery_vehicle/meshes/delivery_vehicle.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="body_collision">
+        <pose>0 0 0.9825 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>3.99 1.919 1.965</size>
+          </box>
+        </geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>

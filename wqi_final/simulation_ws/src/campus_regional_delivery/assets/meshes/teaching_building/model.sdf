@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.7">
+  <model name="teaching_building">
+    <static>true</static>
+    <link name="body">
+      <visual name="campus_mesh">
+        <geometry>
+          <mesh>
+            <uri>model://teaching_building/meshes/teaching_building_v2.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="west_wing">
+        <pose>-10.85 0 12.8 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.3 16 25.6</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="east_wing">
+        <pose>10.85 0 12.8 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.3 16 25.6</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="rear_wing">
+        <pose>0 5.875 12.8 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>17.4 4.25 25.6</size>
+          </box>
+        </geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>

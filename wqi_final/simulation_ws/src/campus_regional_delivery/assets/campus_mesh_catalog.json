@@ -1,0 +1,959 @@
+{
+  "teaching_building": {
+    "bounds": [
+      [
+        -13.3,
+        13.3
+      ],
+      [
+        -8.3,
+        8.3
+      ],
+      [
+        -0.035,
+        26.3555
+      ]
+    ],
+    "faces": 317740,
+    "triangles": 317740,
+    "materials": [
+      "TB2_Aluminium_White",
+      "TB2_Architectural_White",
+      "TB2_Dark_Entrance_Metal",
+      "TB2_Entrance_Concrete",
+      "TB2_PV_Silver_Grid",
+      "TB2_Photovoltaic_Blue",
+      "TB2_Reflective_BlueGrey_Glass",
+      "TB2_Roof_Garden",
+      "TB2_Shrub_Green",
+      "TB2_Shrub_Light",
+      "TB2_Warm_White_Concrete"
+    ],
+    "mesh": "meshes/teaching_building/meshes/teaching_building_v2.dae",
+    "reused": true,
+    "fast_mesh": "meshes/teaching_building/meshes/teaching_building_fast.dae",
+    "fast_triangles": 88966
+  },
+  "library": {
+    "bounds": [
+      [
+        -9.03,
+        9.03
+      ],
+      [
+        -8.105,
+        7.03
+      ],
+      [
+        0.0,
+        22.4
+      ]
+    ],
+    "faces": 2264,
+    "triangles": 3836,
+    "materials": [
+      "aluminium",
+      "concrete",
+      "glass",
+      "grass",
+      "ink",
+      "ivory",
+      "marking",
+      "roof",
+      "sky_glass"
+    ],
+    "mesh": "meshes/library/meshes/library.dae"
+  },
+  "laboratory": {
+    "bounds": [
+      [
+        -12.03,
+        12.03
+      ],
+      [
+        -9.105,
+        8.225
+      ],
+      [
+        0.0,
+        28.915
+      ]
+    ],
+    "faces": 3605,
+    "triangles": 6683,
+    "materials": [
+      "aluminium",
+      "concrete",
+      "glass",
+      "ink",
+      "marking",
+      "roof"
+    ],
+    "mesh": "meshes/laboratory/meshes/laboratory.dae"
+  },
+  "innovation_center": {
+    "bounds": [
+      [
+        -10.03,
+        10.03
+      ],
+      [
+        -8.105,
+        7.03
+      ],
+      [
+        0.0,
+        19.315
+      ]
+    ],
+    "faces": 1874,
+    "triangles": 3506,
+    "materials": [
+      "aluminium",
+      "concrete",
+      "glass",
+      "ink",
+      "ivory",
+      "marking",
+      "metal",
+      "roof",
+      "sky_glass",
+      "wood"
+    ],
+    "mesh": "meshes/innovation_center/meshes/innovation_center.dae"
+  },
+  "dormitory_1": {
+    "bounds": [
+      [
+        -7.03,
+        7.03
+      ],
+      [
+        -5.73,
+        6.105
+      ],
+      [
+        0.0,
+        32.115
+      ]
+    ],
+    "faces": 3658,
+    "triangles": 6814,
+    "materials": [
+      "aluminium",
+      "concrete",
+      "glass",
+      "ink",
+      "ivory",
+      "marking",
+      "roof",
+      "sky_glass",
+      "terracotta"
+    ],
+    "mesh": "meshes/dormitory_1/meshes/dormitory_1.dae"
+  },
+  "dormitory_2": {
+    "bounds": [
+      [
+        -7.03,
+        7.03
+      ],
+      [
+        -5.73,
+        6.105
+      ],
+      [
+        0.0,
+        35.315
+      ]
+    ],
+    "faces": 4049,
+    "triangles": 7511,
+    "materials": [
+      "aluminium",
+      "concrete",
+      "glass",
+      "ink",
+      "ivory",
+      "marking",
+      "roof",
+      "sky_glass"
+    ],
+    "mesh": "meshes/dormitory_2/meshes/dormitory_2.dae"
+  },
+  "dormitory_3": {
+    "bounds": [
+      [
+        -7.03,
+        7.03
+      ],
+      [
+        -6.105,
+        5.73
+      ],
+      [
+        0.0,
+        38.515
+      ]
+    ],
+    "faces": 4845,
+    "triangles": 9045,
+    "materials": [
+      "aluminium",
+      "concrete",
+      "glass",
+      "ink",
+      "ivory",
+      "marking",
+      "roof",
+      "sky_glass"
+    ],
+    "mesh": "meshes/dormitory_3/meshes/dormitory_3.dae"
+  },
+  "dormitory_4": {
+    "bounds": [
+      [
+        -7.03,
+        7.03
+      ],
+      [
+        -6.105,
+        5.73
+      ],
+      [
+        0.0,
+        41.715
+      ]
+    ],
+    "faces": 4589,
+    "triangles": 8663,
+    "materials": [
+      "aluminium",
+      "concrete",
+      "cream",
+      "glass",
+      "ink",
+      "ivory",
+      "marking",
+      "roof",
+      "sky_glass"
+    ],
+    "mesh": "meshes/dormitory_4/meshes/dormitory_4.dae"
+  },
+  "cafeteria": {
+    "bounds": [
+      [
+        -11.03,
+        11.03
+      ],
+      [
+        -7.03,
+        8.15
+      ],
+      [
+        0.0,
+        16.0
+      ]
+    ],
+    "faces": 1962,
+    "triangles": 3378,
+    "materials": [
+      "aluminium",
+      "concrete",
+      "cream",
+      "glass",
+      "ink",
+      "ivory",
+      "marking",
+      "roof",
+      "wood"
+    ],
+    "mesh": "meshes/cafeteria/meshes/cafeteria.dae"
+  },
+  "gymnasium": {
+    "bounds": [
+      [
+        -12.125,
+        12.125
+      ],
+      [
+        -9.105,
+        8.84
+      ],
+      [
+        0.0,
+        10.365
+      ]
+    ],
+    "faces": 1796,
+    "triangles": 2876,
+    "materials": [
+      "aluminium",
+      "concrete",
+      "glass",
+      "ink",
+      "marking",
+      "metal",
+      "roof",
+      "sky_glass"
+    ],
+    "mesh": "meshes/gymnasium/meshes/gymnasium.dae"
+  },
+  "logistics_center": {
+    "bounds": [
+      [
+        -12.03,
+        12.03
+      ],
+      [
+        -6.03,
+        7.105
+      ],
+      [
+        0.0,
+        12.8
+      ]
+    ],
+    "faces": 2406,
+    "triangles": 3894,
+    "materials": [
+      "aluminium",
+      "concrete",
+      "glass",
+      "ink",
+      "ivory",
+      "marking",
+      "metal",
+      "roof",
+      "solar",
+      "yellow"
+    ],
+    "mesh": "meshes/logistics_center/meshes/logistics_center.dae"
+  },
+  "roads": {
+    "bounds": [
+      [
+        -65.0,
+        75.0
+      ],
+      [
+        -69.0,
+        51.0
+      ],
+      [
+        -0.07,
+        0.2
+      ]
+    ],
+    "faces": 5607,
+    "triangles": 16370,
+    "materials": [
+      "asphalt",
+      "ink",
+      "marking",
+      "pool_coping",
+      "pool_glint",
+      "pool_mid",
+      "pool_shallows",
+      "pool_wall",
+      "pool_water",
+      "yellow"
+    ],
+    "mesh": "meshes/roads/meshes/roads.dae"
+  },
+  "pine": {
+    "bounds": [
+      [
+        -1.05544,
+        1.1
+      ],
+      [
+        -1.0888,
+        1.0888
+      ],
+      [
+        0.0,
+        4.335
+      ]
+    ],
+    "faces": 63,
+    "triangles": 192,
+    "materials": [
+      "leaves",
+      "pine",
+      "wood"
+    ],
+    "mesh": "meshes/pine/meshes/pine.dae"
+  },
+  "shade_tree": {
+    "bounds": [
+      [
+        -1.31296,
+        1.45
+      ],
+      [
+        -1.38739,
+        1.18815
+      ],
+      [
+        0.0,
+        4.19
+      ]
+    ],
+    "faces": 55,
+    "triangles": 160,
+    "materials": [
+      "leaves",
+      "lime",
+      "wood"
+    ],
+    "mesh": "meshes/shade_tree/meshes/shade_tree.dae"
+  },
+  "palm": {
+    "bounds": [
+      [
+        -1.36255,
+        1.45
+      ],
+      [
+        -1.42797,
+        1.42797
+      ],
+      [
+        0.0,
+        4.84
+      ]
+    ],
+    "faces": 29,
+    "triangles": 68,
+    "materials": [
+      "leaves",
+      "lime",
+      "wood"
+    ],
+    "mesh": "meshes/palm/meshes/palm.dae"
+  },
+  "planter": {
+    "bounds": [
+      [
+        -1.175,
+        1.175
+      ],
+      [
+        -0.565,
+        0.565
+      ],
+      [
+        0.0,
+        0.68
+      ]
+    ],
+    "faces": 80,
+    "triangles": 212,
+    "materials": [
+      "concrete",
+      "leaves",
+      "lime",
+      "red",
+      "soil"
+    ],
+    "mesh": "meshes/planter/meshes/planter.dae"
+  },
+  "lawn": {
+    "bounds": [
+      [
+        -3.0,
+        3.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        0.0055,
+        0.0385
+      ]
+    ],
+    "faces": 6,
+    "triangles": 12,
+    "materials": [
+      "grass"
+    ],
+    "mesh": "meshes/lawn/meshes/lawn.dae"
+  },
+  "lamp": {
+    "bounds": [
+      [
+        -0.071,
+        0.64
+      ],
+      [
+        -0.115,
+        0.115
+      ],
+      [
+        0.0,
+        3.3875
+      ]
+    ],
+    "faces": 22,
+    "triangles": 52,
+    "materials": [
+      "ivory",
+      "metal"
+    ],
+    "mesh": "meshes/lamp/meshes/lamp.dae"
+  },
+  "bench": {
+    "bounds": [
+      [
+        -0.81,
+        0.81
+      ],
+      [
+        -0.24,
+        0.2675
+      ],
+      [
+        0.0,
+        0.99
+      ]
+    ],
+    "faces": 60,
+    "triangles": 120,
+    "materials": [
+      "metal",
+      "wood"
+    ],
+    "mesh": "meshes/bench/meshes/bench.dae"
+  },
+  "bin": {
+    "bounds": [
+      [
+        -0.27,
+        0.27
+      ],
+      [
+        -0.27,
+        0.27
+      ],
+      [
+        0.0,
+        0.8525
+      ]
+    ],
+    "faces": 34,
+    "triangles": 100,
+    "materials": [
+      "ink",
+      "metal",
+      "teal"
+    ],
+    "mesh": "meshes/bin/meshes/bin.dae"
+  },
+  "sign": {
+    "bounds": [
+      [
+        -0.44,
+        0.44
+      ],
+      [
+        -0.065,
+        0.06277
+      ],
+      [
+        0.0,
+        2.7
+      ]
+    ],
+    "faces": 390,
+    "triangles": 420,
+    "materials": [
+      "blue",
+      "marking",
+      "metal"
+    ],
+    "mesh": "meshes/sign/meshes/sign.dae"
+  },
+  "signal": {
+    "bounds": [
+      [
+        -0.155,
+        0.155
+      ],
+      [
+        -0.1675,
+        0.115
+      ],
+      [
+        0.0,
+        3.01
+      ]
+    ],
+    "faces": 54,
+    "triangles": 156,
+    "materials": [
+      "ink",
+      "lime",
+      "metal",
+      "red",
+      "yellow"
+    ],
+    "mesh": "meshes/signal/meshes/signal.dae"
+  },
+  "bike_rack": {
+    "bounds": [
+      [
+        -0.785,
+        0.785
+      ],
+      [
+        -0.235,
+        0.235
+      ],
+      [
+        0.0,
+        0.673
+      ]
+    ],
+    "faces": 130,
+    "triangles": 340,
+    "materials": [
+      "metal"
+    ],
+    "mesh": "meshes/bike_rack/meshes/bike_rack.dae"
+  },
+  "dining_set": {
+    "bounds": [
+      [
+        -0.94,
+        0.95
+      ],
+      [
+        -0.94,
+        0.94
+      ],
+      [
+        0.0,
+        2.255
+      ]
+    ],
+    "faces": 102,
+    "triangles": 252,
+    "materials": [
+      "cream",
+      "metal",
+      "teal",
+      "wood"
+    ],
+    "mesh": "meshes/dining_set/meshes/dining_set.dae"
+  },
+  "cargo_rack": {
+    "bounds": [
+      [
+        -0.88,
+        0.88
+      ],
+      [
+        -0.39,
+        0.39
+      ],
+      [
+        0.0,
+        1.82
+      ]
+    ],
+    "faces": 114,
+    "triangles": 228,
+    "materials": [
+      "cream",
+      "marking",
+      "metal",
+      "yellow"
+    ],
+    "mesh": "meshes/cargo_rack/meshes/cargo_rack.dae"
+  },
+  "court": {
+    "bounds": [
+      [
+        -5.5,
+        5.5
+      ],
+      [
+        -3.25,
+        3.25
+      ],
+      [
+        0.0,
+        2.96
+      ]
+    ],
+    "faces": 98,
+    "triangles": 248,
+    "materials": [
+      "ivory",
+      "marking",
+      "metal",
+      "red",
+      "teal"
+    ],
+    "mesh": "meshes/court/meshes/court.dae"
+  },
+  "overhead_wire": {
+    "bounds": [
+      [
+        -4.13,
+        4.13
+      ],
+      [
+        -0.6,
+        0.6
+      ],
+      [
+        0.0,
+        7.0
+      ]
+    ],
+    "faces": 54,
+    "triangles": 132,
+    "materials": [
+      "ink",
+      "metal"
+    ],
+    "mesh": "meshes/overhead_wire/meshes/overhead_wire.dae"
+  },
+  "pedestrian": {
+    "bounds": [
+      [
+        -0.205,
+        0.348
+      ],
+      [
+        -0.2375,
+        0.2375
+      ],
+      [
+        0.095,
+        1.6745
+      ]
+    ],
+    "faces": 78,
+    "triangles": 180,
+    "materials": [
+      "blue",
+      "ink",
+      "ivory",
+      "skin"
+    ],
+    "mesh": "meshes/pedestrian/meshes/pedestrian.dae"
+  },
+  "student": {
+    "bounds": [
+      [
+        -0.26,
+        0.348
+      ],
+      [
+        -0.2375,
+        0.2375
+      ],
+      [
+        0.095,
+        1.6745
+      ]
+    ],
+    "faces": 84,
+    "triangles": 192,
+    "materials": [
+      "ink",
+      "ivory",
+      "skin",
+      "teal",
+      "yellow"
+    ],
+    "mesh": "meshes/student/meshes/student.dae"
+  },
+  "pedestrian_pair": {
+    "bounds": [
+      [
+        -0.205,
+        0.468
+      ],
+      [
+        -0.4575,
+        0.4575
+      ],
+      [
+        0.095,
+        1.6745
+      ]
+    ],
+    "faces": 156,
+    "triangles": 360,
+    "materials": [
+      "blue",
+      "ink",
+      "ivory",
+      "red",
+      "skin"
+    ],
+    "mesh": "meshes/pedestrian_pair/meshes/pedestrian_pair.dae"
+  },
+  "car": {
+    "bounds": [
+      [
+        -1.845,
+        1.845
+      ],
+      [
+        -0.9095,
+        0.9095
+      ],
+      [
+        0.0,
+        1.385
+      ]
+    ],
+    "faces": 206,
+    "triangles": 572,
+    "materials": [
+      "aluminium",
+      "glass",
+      "ink",
+      "marking",
+      "red"
+    ],
+    "mesh": "meshes/car/meshes/car.dae"
+  },
+  "bus": {
+    "bounds": [
+      [
+        -2.145,
+        2.145
+      ],
+      [
+        -0.9845,
+        0.9845
+      ],
+      [
+        0.0,
+        2.205
+      ]
+    ],
+    "faces": 206,
+    "triangles": 572,
+    "materials": [
+      "aluminium",
+      "glass",
+      "ink",
+      "marking",
+      "red",
+      "teal"
+    ],
+    "mesh": "meshes/bus/meshes/bus.dae"
+  },
+  "delivery_vehicle": {
+    "bounds": [
+      [
+        -1.995,
+        1.995
+      ],
+      [
+        -0.9595,
+        0.9595
+      ],
+      [
+        0.0,
+        1.965
+      ]
+    ],
+    "faces": 188,
+    "triangles": 536,
+    "materials": [
+      "aluminium",
+      "blue",
+      "glass",
+      "ink",
+      "ivory",
+      "marking",
+      "red"
+    ],
+    "mesh": "meshes/delivery_vehicle/meshes/delivery_vehicle.dae"
+  },
+  "aerial_drone": {
+    "bounds": [
+      [
+        -0.46829,
+        0.46829
+      ],
+      [
+        -0.46829,
+        0.46829
+      ],
+      [
+        -0.175,
+        0.157
+      ]
+    ],
+    "faces": 168,
+    "triangles": 444,
+    "materials": [
+      "blue",
+      "ink",
+      "ivory",
+      "metal",
+      "red",
+      "teal"
+    ],
+    "mesh": "meshes/aerial_drone/meshes/aerial_drone.dae"
+  },
+  "multirotor": {
+    "bounds": [
+      [
+        -0.53571,
+        0.53571
+      ],
+      [
+        -0.55893,
+        0.55893
+      ],
+      [
+        -0.175,
+        0.157
+      ]
+    ],
+    "faces": 240,
+    "triangles": 636,
+    "materials": [
+      "blue",
+      "ink",
+      "metal",
+      "red",
+      "teal"
+    ],
+    "mesh": "meshes/multirotor/meshes/multirotor.dae"
+  },
+  "bird_flock": {
+    "bounds": [
+      [
+        -0.8,
+        0.145
+      ],
+      [
+        -0.99,
+        1.02
+      ],
+      [
+        -0.13,
+        0.3
+      ]
+    ],
+    "faces": 30,
+    "triangles": 60,
+    "materials": [
+      "ink",
+      "metal"
+    ],
+    "mesh": "meshes/bird_flock/meshes/bird_flock.dae"
+  }
+}

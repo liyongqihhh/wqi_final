@@ -21,7 +21,7 @@
     "ugv_03"
   ],
   "source_world_sha256": "7bfeec4820dbbf95d3267601e474fa13ad3e5bab3da236c3a1e95b1a71be21c8",
-  "layout_sha256": "8c88a4be5fc5f18d6fa5fd93c3ea950135ebc5ed009131baa360b97b229d1754",
+  "layout_sha256": "1904229e5bdb933394573569d7da977cdca7c370a84db8870b496890a344778c",
   "buildings": {
     "teaching_building": {
       "name": "teaching_building",

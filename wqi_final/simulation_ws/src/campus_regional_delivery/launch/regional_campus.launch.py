@@ -90,6 +90,9 @@ def prepare(context):
     if energy_enabled and not solo and len(vehicles)!=4:
         raise ValueError("Regional energy accounting requires all four vehicles")
     assets = package/"assets"
+    visual_version = LaunchConfiguration("campus_visual_version", default="v2").perform(context)
+    from campus_regional_delivery.campus_visuals import add_birds, campus_world, style_traffic
+    source_world = campus_world(assets, visual_version)
     # Refuse stale generated assets instead of silently mixing coordinate sets.
     import hashlib,json
     manifest=json.loads((assets/"layout_validation.json").read_text())
@@ -108,6 +111,8 @@ def prepare(context):
     generated_root=Path(os.environ.get("WQI_BUILD_ROOT","/tmp"))/"generated_models"
     generated_root.mkdir(parents=True,exist_ok=True)
     generated=Path(tempfile.mkdtemp(prefix="regional_campus_",dir=generated_root))
+    if visual_version == "v2" and dynamic_enabled and density != "none":
+        source_world = add_birds(source_world, generated/"campus_with_birds.world")
     original=xacro.process_file(str(share("ugvcar_description")/"urdf/ugvcar/ugvcar.urdf.xacro"),
         mappings={"visualize_sensor_rays":value("visualize_sensor_rays")}).toxml()
     original_params=yaml.safe_load((share("ugvcar_navigation2")/"config/nav2_params.yaml").read_text())
@@ -151,7 +156,7 @@ def prepare(context):
         return IncludeLaunchDescription(PythonLaunchDescriptionSource(str(path)),launch_arguments=arguments.items())
     entities += [RegisterEventHandler(OnProcessExit(on_exit=gazebo_exited)),
         include(share("gazebo_ros")/"launch/gazebo.launch.py",
-        {"world":str(world_for_profile(assets/"campus_regional.world",generated/"fast_visual.world",profile,int(value("fast_physics_rate")))),"gui":value("gui"),"verbose":"true","server_required":"false"})]
+        {"world":str(world_for_profile(source_world,generated/"fast_visual.world",profile,int(value("fast_physics_rate")))),"gui":value("gui"),"verbose":"true","server_required":"false"})]
     energy_parameters={"use_sim_time":True,"energy_file":value("energy_file"),
         "uav_energy_file":value("uav_energy_file"),"ugv_energy_file":value("ugv_energy_file")}
     if fast:
@@ -186,8 +191,11 @@ def prepare(context):
     if dynamic_enabled:
         from campus_regional_delivery.dynamic_scenario import traffic_config
         scenario_file=generated/"regional_obstacles.yaml"
-        scenario_file.write_text(yaml.safe_dump(traffic_config(layout,
-            ground_reference_speed=FAST_UGV_SPEED_MPS if fast else .40,motion_mode=value("obstacle_motion"))))
+        traffic = traffic_config(layout, ground_reference_speed=FAST_UGV_SPEED_MPS if fast else .40,
+                                 motion_mode=value("obstacle_motion"))
+        if visual_version == "v2":
+            style_traffic(traffic, assets)
+        scenario_file.write_text(yaml.safe_dump(traffic))
         # Random traffic starts on insertion; route mode retains encounter gates.
         traffic_actions.append(include(share("campus_dynamic_obstacles")/"launch/dynamic_obstacles.launch.py",
             {"config_file":str(scenario_file),"density":density,"random_seed":value("obstacle_seed")}))
@@ -363,6 +371,7 @@ def generate_launch_description():
         DeclareLaunchArgument("layout_file",default_value=str(share/"config/campus_regions.yaml")),
         DeclareLaunchArgument("gui",default_value="true"),DeclareLaunchArgument("rviz",default_value="true"),
         DeclareLaunchArgument("execution_profile",default_value="stable",choices=["stable","fast_test"]),
+        DeclareLaunchArgument("campus_visual_version",default_value="v2",choices=["original","v2"]),
         DeclareLaunchArgument("fast_physics_rate",default_value="250",choices=["250","500"]),
         DeclareLaunchArgument("rviz_render_driver",default_value="softpipe",choices=["hardware","softpipe","llvmpipe"]),
         DeclareLaunchArgument("rviz_config",default_value=""),
@@ -391,7 +400,8 @@ def generate_launch_description():
         SetEnvironmentVariable("LP_NUM_THREADS",EnvironmentVariable("LP_NUM_THREADS",default_value="2")),
         SetEnvironmentVariable("GAZEBO_PLUGIN_PATH",[px4,"/build/px4_sitl_default/build_gazebo-classic:",
             EnvironmentVariable("GAZEBO_PLUGIN_PATH",default_value="")]),
-        SetEnvironmentVariable("GAZEBO_MODEL_PATH",[px4,"/Tools/simulation/gazebo-classic/sitl_gazebo-classic/models:",
+        SetEnvironmentVariable("GAZEBO_MODEL_PATH",[str(share/"assets/meshes"),":",
+            px4,"/Tools/simulation/gazebo-classic/sitl_gazebo-classic/models:",
             EnvironmentVariable("GAZEBO_MODEL_PATH",default_value="")]),
         SetLaunchConfiguration("sigterm_timeout","20.0"),SetLaunchConfiguration("sigkill_timeout","10.0"),
         SetParameter(name="use_sim_time",value=True),SetParameter(name="bond_timeout",value=30.0),

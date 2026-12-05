@@ -15,7 +15,8 @@ ament_target_dependencies(regional_component_container rclcpp rclcpp_components 
 target_link_libraries(regional_component_container ${CMAKE_DL_LIBS})
 install(TARGETS regional_component_container DESTINATION lib/${PROJECT_NAME})
 ament_python_install_package(${PROJECT_NAME})
-install(DIRECTORY config assets launch rviz DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY config assets launch rviz DESTINATION share/${PROJECT_NAME}
+  PATTERN "*.blend" EXCLUDE PATTERN "preview.png" EXCLUDE PATTERN "__pycache__" EXCLUDE)
 install(PROGRAMS scripts/regional_mission_manager scripts/regional_energy_manager scripts/regional_markers scripts/regional_dynamic_monitor
   scripts/regional_localizer scripts/wait_for_regional_navigation scripts/regional_nav_container
   scripts/delivery_dashboard DESTINATION lib/${PROJECT_NAME})
@@ -35,5 +36,6 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_regional_dynamic test/test_regional_dynamic.py TIMEOUT 120)
   ament_add_pytest_test(test_random_traffic test/test_random_traffic.py TIMEOUT 120)
   ament_add_pytest_test(test_dashboard_config test/test_dashboard_config.py)
+  ament_add_pytest_test(test_campus_visuals test/test_campus_visuals.py)
 endif()
 ament_package()

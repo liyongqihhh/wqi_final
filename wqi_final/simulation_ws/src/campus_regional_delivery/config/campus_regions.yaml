@@ -73,11 +73,11 @@ buildings:
   gymnasium: {model_name: gymnasium, label: 体育馆, center: [36.0, -52.0], delivery_pose: [36.0, -66.0, 1.570796]}
 roads:
   - {name: main_ring, width: 7.0, closed: true, corner_radius: 6.0, points: [[-32.0, -28.0], [36.0, -28.0], [36.0, 12.0], [-32.0, 12.0]]}
-  - {name: academic_entry, width: 6.0, points: [[-26.0, 12.0], [-36.0, 16.0], [-43.0, 22.0]]}
+  - {name: academic_entry, width: 6.0, points: [[-26.0, 12.0], [-32.0, 18.0], [-35.0, 22.0]]}
   - {name: academic_axis, width: 6.0, points: [[-43.0, 22.0], [-43.0, 48.0]]}
   - {name: academic_south, width: 6.0, points: [[-62.0, 22.0], [-25.0, 22.0]]}
   - {name: academic_north, width: 6.0, points: [[-62.0, 48.0], [-25.0, 48.0]]}
-  - {name: depot_a_access, width: 4.0, points: [[-36.0, 16.0], [-18.0, 22.0]]}
+  - {name: depot_a_access, width: 4.0, points: [[-25.0, 22.0], [-18.0, 22.0]]}
   - {name: dormitory_entry, width: 6.0, points: [[30.0, 12.0], [36.0, 18.0], [60.0, 18.0], [60.0, 40.0]]}
   - {name: dormitory_cross, width: 6.0, points: [[48.0, 40.0], [72.0, 40.0]]}
   - {name: depot_b_access, width: 4.0, points: [[36.0, 18.0], [28.0, 22.0]]}

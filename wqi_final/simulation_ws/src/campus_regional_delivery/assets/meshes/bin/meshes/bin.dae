@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <asset>
+    <contributor>
+      <author>Blender User</author>
+      <authoring_tool>Blender 3.0.1</authoring_tool>
+    </contributor>
+    <created>2026-12-05T00:54:46</created>
+    <modified>2026-12-05T00:54:46</modified>
+    <unit name="meter" meter="1"/>
+    <up_axis>Z_UP</up_axis>
+  </asset>
+  <library_effects>
+    <effect id="metal-effect">
+      <profile_COMMON>
+        <technique sid="common">
+          <lambert>
+            <emission>
+              <color sid="emission">0 0 0 1</color>
+            </emission>
+            <diffuse>
+              <color sid="diffuse">0.21 0.25 0.28 1</color>
+            </diffuse>
+            <reflectivity>
+              <float sid="specular">0.45</float>
+            </reflectivity>
+            <index_of_refraction>
+              <float sid="ior">1.45</float>
+            </index_of_refraction>
+          </lambert>
+        </technique>
+      </profile_COMMON>
+    </effect>
+    <effect id="teal-effect">
+      <profile_COMMON>
+        <technique sid="common">
+          <lambert>
+            <emission>
+              <color sid="emission">0 0 0 1</color>
+            </emission>
+            <diffuse>
+              <color sid="diffuse">0.075 0.48 0.45 1</color>
+            </diffuse>
+            <index_of_refraction>
+              <float sid="ior">1.45</float>
+            </index_of_refraction>
+          </lambert>
+        </technique>
+      </profile_COMMON>
+    </effect>
+    <effect id="ink-effect">
+      <profile_COMMON>
+        <technique sid="common">
+          <lambert>
+            <emission>
+              <color sid="emission">0 0 0 1</color>
+            </emission>
+            <diffuse>
+              <color sid="diffuse">0.055 0.085 0.1 1</color>
+            </diffuse>
+            <index_of_refraction>
+              <float sid="ior">1.45</float>
+            </index_of_refraction>
+          </lambert>
+        </technique>
+      </profile_COMMON>
+    </effect>
+  </library_effects>
+  <library_images/>
+  <library_materials>
+    <material id="metal-material" name="metal">
+      <instance_effect url="#metal-effect"/>
+    </material>
+    <material id="teal-material" name="teal">
+      <instance_effect url="#teal-effect"/>
+    </material>
+    <material id="ink-material" name="ink">
+      <instance_effect url="#ink-effect"/>
+    </material>
+  </library_materials>
+  <library_geometries>
+    <geometry id="bin-mesh" name="bin">
+      <mesh>
+        <source id="bin-mesh-positions">
+          <float_array id="bin-mesh-positions-array" count="168">0.23 0 0 0.1991858 0.115 0 0.115 0.1991858 0 0 0.23 0 -0.115 0.1991858 0 -0.1991858 0.115 0 -0.23 0 0 -0.1991858 -0.115 0 -0.115 -0.1991858 0 0 -0.23 0 0.115 -0.1991858 0 0.1991858 -0.115 0 0.2576 0 0.76 0.2230881 0.1288 0.76 0.1288 0.2230881 0.76 0 0.2576 0.76 -0.1288 0.2230881 0.76 -0.2230881 0.1288 0.76 -0.2576 0 0.76 -0.2230881 -0.1288 0.76 -0.1288 -0.2230881 0.76 0 -0.2576 0.76 0.1288 -0.2230881 0.76 0.2230881 -0.1288 0.76 0.27 0 0.7475 0.2338268 0.135 0.7475 0.135 0.2338268 0.7475 0 0.27 0.7475 -0.135 0.2338268 0.7475 -0.2338268 0.135 0.7475 -0.27 0 0.7475 -0.2338268 -0.135 0.7475 -0.135 -0.2338268 0.7475 0 -0.27 0.7475 0.135 -0.2338268 0.7475 0.2338268 -0.135 0.7475 0.2565 0 0.8525 0.2221355 0.12825 0.8525 0.12825 0.2221355 0.8525 0 0.2565 0.8525 -0.12825 0.2221355 0.8525 -0.2221355 0.12825 0.8525 -0.2565 0 0.8525 -0.2221355 -0.12825 0.8525 -0.12825 -0.2221355 0.8525 0 -0.2565 0.8525 0.12825 -0.2221355 0.8525 0.2221355 -0.12825 0.8525 -0.11 -0.265 0.61 0.11 -0.265 0.61 0.11 -0.225 0.61 -0.11 -0.225 0.61 -0.11 -0.265 0.71 0.11 -0.265 0.71 0.11 -0.225 0.71 -0.11 -0.225 0.71</float_array>
+          <technique_common>
+            <accessor source="#bin-mesh-positions-array" count="56" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="bin-mesh-normals">
+          <float_array id="bin-mesh-normals-array" count="177">0 0 -1 0 0 1 0.965332 0.2586602 -0.03505676 0.706672 0.7066723 -0.03505676 0.2586599 0.9653322 -0.03505676 -0.25866 0.9653322 -0.03505676 -0.7066722 0.7066721 -0.03505676 -0.9653322 0.2586599 -0.03505676 -0.965332 -0.2586602 -0.03505676 -0.706672 -0.7066723 -0.03505676 -0.2586599 -0.9653322 -0.03505676 0.25866 -0.9653322 -0.03505676 0.7066722 -0.7066721 -0.03505676 0.9653322 -0.2586599 -0.03505676 0.9585621 0.2568457 0.1232438 0.7017164 0.7017159 0.1232436 0.2568457 0.9585621 0.1232441 -0.2568461 0.9585621 0.1232432 -0.7017161 0.7017161 0.1232436 -0.9585621 0.2568461 0.1232437 -0.9585621 -0.2568457 0.1232438 -0.7017164 -0.7017159 0.1232436 -0.2568457 -0.9585621 0.1232441 0.2568461 -0.9585621 0.1232432 0.7017161 -0.7017161 0.1232436 0.9585621 -0.2568461 0.1232437 0 -1 0 1 0 0 0 1 0 -1 0 0 2.59297e-7 0 1 0.9653322 0.2586598 -0.03505676 0.7066722 0.7066721 -0.03505676 0.25866 0.9653321 -0.03505676 -0.25866 0.9653321 -0.03505676 -0.7066721 0.7066723 -0.03505676 -0.9653321 0.2586601 -0.03505676 -0.9653322 -0.2586598 -0.03505676 -0.7066722 -0.7066721 -0.03505676 -0.25866 -0.9653321 -0.03505676 0.25866 -0.9653321 -0.03505676 0.7066721 -0.7066723 -0.03505676 0.9653321 -0.2586601 -0.03505676 -1.5257e-6 0 -1 1.5257e-6 0 -1 -1.429e-6 0 1 4.22632e-7 0 1 0.9585621 0.2568461 0.1232437 0.7017161 0.7017163 0.1232435 0.2568461 0.9585621 0.1232432 -0.2568457 0.9585621 0.1232441 -0.7017163 0.701716 0.1232438 -0.9585621 0.2568457 0.1232438 -0.9585621 -0.2568461 0.1232437 -0.7017161 -0.7017163 0.1232435 -0.2568461 -0.9585621 0.1232432 0.2568457 -0.9585621 0.1232441 0.7017163 -0.701716 0.1232438 0.9585621 -0.2568457 0.1232438</float_array>
+          <technique_common>
+            <accessor source="#bin-mesh-normals-array" count="59" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <vertices id="bin-mesh-vertices">
+          <input semantic="POSITION" source="#bin-mesh-positions"/>
+        </vertices>
+        <triangles material="metal-material" count="44">
+          <input semantic="VERTEX" source="#bin-mesh-vertices" offset="0"/>
+          <input semantic="NORMAL" source="#bin-mesh-normals" offset="1"/>
+          <p>8 0 4 0 0 0 15 1 19 1 23 1 1 2 12 2 0 2 2 3 13 3 1 3 3 4 14 4 2 4 4 5 15 5 3 5 5 6 16 6 4 6 6 7 17 7 5 7 7 8 18 8 6 8 8 9 19 9 7 9 9 10 20 10 8 10 10 11 21 11 9 11 11 12 22 12 10 12 0 13 23 13 11 13 0 0 11 0 10 0 10 0 9 0 0 0 9 0 8 0 0 0 8 0 7 0 6 0 6 0 5 0 4 0 4 0 3 0 0 0 3 0 2 0 0 0 2 0 1 0 0 0 8 0 6 0 4 0 23 1 12 1 13 1 13 1 14 1 15 1 15 1 16 1 19 1 16 1 17 1 19 1 17 1 18 1 19 1 19 1 20 1 21 1 21 1 22 1 23 1 23 30 13 30 15 30 19 1 21 1 23 1 1 31 13 31 12 31 2 32 14 32 13 32 3 33 15 33 14 33 4 34 16 34 15 34 5 35 17 35 16 35 6 36 18 36 17 36 7 37 19 37 18 37 8 38 20 38 19 38 9 39 21 39 20 39 10 40 22 40 21 40 11 41 23 41 22 41 0 42 12 42 23 42</p>
+        </triangles>
+        <triangles material="teal-material" count="44">
+          <input semantic="VERTEX" source="#bin-mesh-vertices" offset="0"/>
+          <input semantic="NORMAL" source="#bin-mesh-normals" offset="1"/>
+          <p>32 0 28 0 24 0 39 1 43 1 47 1 25 14 36 14 24 14 26 15 37 15 25 15 26 16 39 16 38 16 28 17 39 17 27 17 29 18 40 18 28 18 29 19 42 19 41 19 31 20 42 20 30 20 32 21 43 21 31 21 32 22 45 22 44 22 34 23 45 23 33 23 35 24 46 24 34 24 35 25 36 25 47 25 24 43 35 43 34 43 34 0 33 0 32 0 32 44 31 44 30 44 30 44 29 44 28 44 28 0 27 0 26 0 26 43 25 43 24 43 24 0 34 0 32 0 32 0 30 0 28 0 28 0 26 0 24 0 47 1 36 1 37 1 37 1 38 1 47 1 38 45 39 45 47 45 39 1 40 1 41 1 41 1 42 1 43 1 43 46 44 46 45 46 45 1 46 1 43 1 46 1 47 1 43 1 39 1 41 1 43 1 25 47 37 47 36 47 26 48 38 48 37 48 26 49 27 49 39 49 28 50 40 50 39 50 29 51 41 51 40 51 29 52 30 52 42 52 31 53 43 53 42 53 32 54 44 54 43 54 32 55 33 55 45 55 34 56 46 56 45 56 35 57 47 57 46 57 35 58 24 58 36 58</p>
+        </triangles>
+        <triangles material="ink-material" count="12">
+          <input semantic="VERTEX" source="#bin-mesh-vertices" offset="0"/>
+          <input semantic="NORMAL" source="#bin-mesh-normals" offset="1"/>
+          <p>50 0 48 0 51 0 53 1 55 1 52 1 49 26 52 26 48 26 50 27 53 27 49 27 51 28 54 28 50 28 48 29 55 29 51 29 50 0 49 0 48 0 53 1 54 1 55 1 49 26 53 26 52 26 50 27 54 27 53 27 51 28 55 28 54 28 48 29 52 29 55 29</p>
+        </triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="Scene" name="Scene">
+      <node id="bin" name="bin" type="NODE">
+        <matrix sid="transform">1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1</matrix>
+        <instance_geometry url="#bin-mesh" name="bin">
+          <bind_material>
+            <technique_common>
+              <instance_material symbol="metal-material" target="#metal-material"/>
+              <instance_material symbol="teal-material" target="#teal-material"/>
+              <instance_material symbol="ink-material" target="#ink-material"/>
+            </technique_common>
+          </bind_material>
+        </instance_geometry>
+      </node>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#Scene"/>
+  </scene>
+</COLLADA>

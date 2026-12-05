@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.7">
+  <model name="bus">
+    <static>true</static>
+    <link name="body">
+      <visual name="campus_mesh">
+        <geometry>
+          <mesh>
+            <uri>model://bus/meshes/bus.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="body_collision">
+        <pose>0 0 1.1025 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.29 1.969 2.205</size>
+          </box>
+        </geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>

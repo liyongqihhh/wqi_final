@@ -96,6 +96,11 @@ def world_for_profile(source, destination, profile, physics_rate=250):
     # pairs: 250 Hz/0.004 s and 500 Hz/0.002 s. No clock/energy scaling.
     world.find("physics/max_step_size").text = str(1./physics_rate)
     world.find("physics/real_time_update_rate").text = str(physics_rate)
+    teaching = world.find(
+        "model[@name='teaching_building']/link/visual[@name='campus_mesh']/geometry/mesh/uri")
+    if (teaching is not None and
+            teaching.text == "model://teaching_building/meshes/teaching_building_v2.dae"):
+        teaching.text = "model://teaching_building/meshes/teaching_building_fast.dae"
     gui = world.find("gui")
     if gui is None:
         gui = ET.SubElement(world,"gui")

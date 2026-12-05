@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.7">
+  <model name="library">
+    <static>true</static>
+    <link name="body">
+      <collision name="body_collision">
+        <pose>0 0 11.200 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>18.000 14.000 22.400</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="campus_mesh">
+        <geometry>
+          <mesh>
+            <uri>model://library/meshes/library.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>

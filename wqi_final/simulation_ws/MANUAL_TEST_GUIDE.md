@@ -3,6 +3,10 @@
 适用于本地 `simulation_ws`、ROS 2 Humble、Gazebo Classic、PX4 SITL。
 示例：实验楼三楼、宿舍 2 号楼八楼，每件 0.30 kg，最高密度连续随机障碍、能量约束开启、完成后返航。
 
+分区仿真默认加载校园数字孪生 v2。启动命令可附加
+`campus_visual_version:=original` 回到原始场景。标准档和快速档使用同一套坐标与导航地图。
+[模型复现与验收](../docs/campus_visual_environment.md)
+
 工作空间只需在终端一编译一次。终端二加载同一份成果，不要在仿真运行时再次编译。
 启动 Gazebo/RViz 只创建场景，不会自动提交配送任务。
 下面命令均使用 Bash；每个代码块按顺序执行。编译失败时先解决错误，不继续启动。

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
 import json
+import math
 import xml.sax.saxutils
 
 from ament_index_python.packages import get_package_share_directory
@@ -60,6 +61,10 @@ class DynamicObstacleSpawner(Node):
         )
         gate = ""
         motion = f"<motion_mode>{route.motion_mode}</motion_mode>"
+        if route.loop:
+            motion += "\n<loop>true</loop>"
+        if route.orient_to_motion:
+            motion += "\n<orient_to_motion>true</orient_to_motion>"
         if route.motion_mode == "bounded_random":
             motion += "\n<bounds_min>" + " ".join(map(str, route.bounds_min)) + "</bounds_min>"
             motion += "\n<bounds_max>" + " ".join(map(str, route.bounds_max)) + "</bounds_max>"
@@ -70,7 +75,10 @@ class DynamicObstacleSpawner(Node):
             gate += "\n<activation_point>"+" ".join(map(str,route.activation_point))+"</activation_point>"
             gate += f"\n<activation_distance>{route.activation_distance}</activation_distance>"
             gate += "\n<activation_minimum_speed>0.05</activation_minimum_speed>"
-        if route.layer == "air":
+        if route.collision_box:
+            geometry = "<box><size>"+" ".join(map(str,route.collision_box))+"</size></box>"
+            color = "0.90 0.70 0.10 1"
+        elif route.layer == "air":
             geometry = (
                 f"<sphere><radius>{route.radius_m:.3f}</radius></sphere>"
             )
@@ -84,6 +92,16 @@ class DynamicObstacleSpawner(Node):
             )
             color = "0.95 0.72 0.08 1"
         x, y, z = route.waypoints[0]
+        nx, ny, _ = route.waypoints[1]
+        yaw = math.atan2(ny-y,nx-x) if route.orient_to_motion else 0.
+        if route.visual_mesh:
+            scale = " ".join(map(str,route.visual_scale))
+            visual_geometry = (f"<mesh><uri>{xml.sax.saxutils.escape(route.visual_mesh)}</uri>"
+                               f"<scale>{scale}</scale></mesh>")
+            material = ""
+        else:
+            visual_geometry = geometry
+            material = f"<material><ambient>{color}</ambient><diffuse>{color}</diffuse></material>"
         mass = 1.0 if route.layer == "ground" else 0.5
         contact = ""
         if route.group:
@@ -97,7 +115,7 @@ class DynamicObstacleSpawner(Node):
         return f"""<?xml version='1.0'?>
 <sdf version='1.6'>
   <model name='{escaped_name}'>
-    <pose>{x:.3f} {y:.3f} {z:.3f} 0 0 0</pose>
+    <pose>{x:.3f} {y:.3f} {z:.3f} 0 0 {yaw:.6f}</pose>
     <static>false</static>
     <allow_auto_disable>false</allow_auto_disable>
     <link name='body'>
@@ -105,8 +123,9 @@ class DynamicObstacleSpawner(Node):
       <inertial><mass>{mass:.3f}</mass></inertial>
       <collision name='collision'><geometry>{geometry}</geometry></collision>
       <visual name='visual'>
-        <geometry>{geometry}</geometry>
-        <material><ambient>{color}</ambient><diffuse>{color}</diffuse></material>
+        <pose>0 0 {route.visual_offset_z} 0 0 0</pose>
+        <geometry>{visual_geometry}</geometry>
+        {material}
       </visual>
       {contact}
     </link>
@@ -185,7 +204,7 @@ class DynamicObstacleSpawner(Node):
         details = {"density":self.density,"seed":self.seed,"requested":len(self.routes),
             "spawned":len(self.routes)-len(self.failures),"failures":self.failures,
             "routes":[{"model":obstacle_instance_name(i,r),"route":r.name,"layer":r.layer,
-                       "region":r.group,"gate":r.activation_point,"radius":r.radius_m,
+                       "region":r.group,"gate":r.activation_point,"radius":r.radius_m,"category":r.category,
                        "speed_mps":r.speed_mps,"waypoints":r.waypoints,
                        "motion_mode":r.motion_mode,"bounds_min":r.bounds_min,"bounds_max":r.bounds_max,
                        "motion_seed":motion_seed(self.seed,r.name),"max_acceleration_mps2":1.2,

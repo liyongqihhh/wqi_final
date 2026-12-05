@@ -10438,10 +10438,10 @@
           </material>
         </visual>
         <visual name="academic_entry_0">
-          <pose>-31.0 14.0 0.002 0 0 2.761086276477428</pose>
+          <pose>-29.0 15.0 0.002 0 0 2.356194490192345</pose>
           <geometry>
             <box>
-              <size>10.770329614269007 6.0 0.004</size>
+              <size>8.48528137423857 6.0 0.004</size>
             </box>
           </geometry>
           <material>
@@ -10450,10 +10450,10 @@
           </material>
         </visual>
         <visual name="academic_entry_1">
-          <pose>-39.5 19.0 0.002 0 0 2.432966381462123</pose>
+          <pose>-33.5 20.0 0.002 0 0 2.214297435588181</pose>
           <geometry>
             <box>
-              <size>9.219544457292887 6.0 0.004</size>
+              <size>5.0 6.0 0.004</size>
             </box>
           </geometry>
           <material>
@@ -10475,7 +10475,7 @@
           </material>
         </visual>
         <visual name="academic_entry_joint_1">
-          <pose>-36.0 16.0 0.002 0 0 0</pose>
+          <pose>-32.0 18.0 0.002 0 0 0</pose>
           <geometry>
             <cylinder>
               <radius>3.0</radius>
@@ -10488,7 +10488,7 @@
           </material>
         </visual>
         <visual name="academic_entry_joint_2">
-          <pose>-43.0 22.0 0.002 0 0 0</pose>
+          <pose>-35.0 22.0 0.002 0 0 0</pose>
           <geometry>
             <cylinder>
               <radius>3.0</radius>
@@ -10615,10 +10615,10 @@
           </material>
         </visual>
         <visual name="depot_a_access_0">
-          <pose>-27.0 19.0 0.002 0 0 0.3217505543966422</pose>
+          <pose>-21.5 22.0 0.002 0 0 0.0</pose>
           <geometry>
             <box>
-              <size>18.973665961010276 4.0 0.004</size>
+              <size>7.0 4.0 0.004</size>
             </box>
           </geometry>
           <material>
@@ -10627,7 +10627,7 @@
           </material>
         </visual>
         <visual name="depot_a_access_joint_0">
-          <pose>-36.0 16.0 0.002 0 0 0</pose>
+          <pose>-25.0 22.0 0.002 0 0 0</pose>
           <geometry>
             <cylinder>
               <radius>2.0</radius>
