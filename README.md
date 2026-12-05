@@ -77,16 +77,105 @@ ros2 action send_goal /regional_delivery/execute_mission \
 
 `targets`、`target_floors` 和 `payload_masses_kg` 按相同顺序逐件对应。以最终结果的 `success: true` 和 `completed_targets: 2` 判断本例是否完成。运行档、障碍种子和订单参数可用于构造对照实验。[完整启动与日志归档流程](wqi_final/simulation_ws/MANUAL_TEST_GUIDE.md)
 
-## 代码分层
+## 代码目录与职责
 
-| 层 | 负责的工作 | 主要代码 |
-| --- | --- | --- |
-| 交互与接口 | 将控制台填写的多件订单展开为 Action 请求，启动场景并订阅任务进度、电量和载具状态。 | [控制台配置](wqi_final/simulation_ws/src/campus_regional_delivery/campus_regional_delivery/dashboard_config.py) · [协同配送 Action](wqi_final/simulation_ws/src/cooperative_delivery_interfaces/action/ExecuteCooperativeDelivery.action) |
-| 协同任务 | 按区域和 UAV 载荷分批，调度总站车、区域车和 UAV，组织地面运输、停靠交接、楼层投递与返航。 | [区域任务管理器](wqi_final/simulation_ws/src/campus_regional_delivery/campus_regional_delivery/mission_manager.py) · [分区与订单规则](wqi_final/simulation_ws/src/campus_regional_delivery/campus_regional_delivery/layout.py) |
-| 地面导航 | 生成全局路径和局部速度指令，维护道路禁行图层、激光障碍层与近场碰撞保护。 | [ugvcar_navigation2](wqi_final/simulation_ws/src/ugvcar_navigation2) |
-| 空中导航与飞控 | 选择航点和楼层目标，用点云校验并修正局部航段。ROS 2 将设定值经 Offboard 发给 PX4 SITL，由 PX4 执行飞控。 | [uav_navigation](wqi_final/simulation_ws/src/uav_navigation) · [uav_control](wqi_final/simulation_ws/src/uav_control) · [uav_px4_bringup](wqi_final/simulation_ws/src/uav_px4_bringup) |
-| 能量管理 | 根据里程计和载荷结算电量，检查整单预算及各次出发余量，按停靠状态和供电储备控制充电。 | [区域能量管理器](wqi_final/simulation_ws/src/campus_regional_delivery/campus_regional_delivery/energy_manager.py) · [任务能量准入](wqi_final/simulation_ws/src/campus_regional_delivery/campus_regional_delivery/energy_mission.py) |
-| 场景与实验 | 装配 Gazebo 校园、传感器、车辆与动态障碍，并记录实验指标。 | [区域启动文件](wqi_final/simulation_ws/src/campus_regional_delivery/launch/regional_campus.launch.py) · [动态障碍](wqi_final/simulation_ws/src/campus_dynamic_obstacles) · [实验评估](wqi_final/simulation_ws/src/delivery_evaluation) |
+以下按 ROS 2 工作空间的实际目录列出 16 个功能包及其主要文件。四车校园从 `campus_regional_delivery/launch/regional_campus.launch.py` 启动，独立 UAV 仿真从 `uav_bringup/launch/uav_sim.launch.py` 启动。[浏览源码目录](wqi_final/simulation_ws/src)
+
+```text
+wqi_final/simulation_ws/
+└── src/
+    ├── campus_regional_delivery/                            # 四车校园、桌面控制台与协同调度
+    │   ├── launch/
+    │   │   ├── regional_campus.launch.py                    # 装配场景、Nav2、PX4 和任务节点
+    │   │   └── regional_ugv_navigation.launch.py            # 单辆 UGV 的 RViz 标点导航
+    │   ├── config/
+    │   │   ├── campus_regions.yaml                          # 分区、道路、停靠位和楼栋坐标
+    │   │   └── regional_energy.yaml                         # 初始电量、储备和充电策略
+    │   ├── assets/                                          # Gazebo 场景、模型和 Nav2 栅格地图
+    │   └── campus_regional_delivery/
+    │       ├── dashboard.py                                 # PyQt5 控制台界面
+    │       ├── dashboard_config.py                          # 将订单和场景选项转为请求及启动参数
+    │       ├── dashboard_session.py                         # 启停场景、提交任务并收集遥测和日志
+    │       ├── mission_manager.py                           # 分派载具，执行交接、投递和返航
+    │       ├── layout.py                                    # 读取地图布局，按区域和载荷拆分订单
+    │       ├── fleet.py                                     # 配置各车命名空间和 Nav2 参数
+    │       ├── solo_flight.py                               # 生成纯 UAV 配送的航点图
+    │       ├── dynamic_scenario.py                          # 配置障碍密度、路线和随机活动范围
+    │       ├── energy_mission.py                            # 检查任务准入、出发余量和充电等待
+    │       ├── energy_manager.py                            # 接收遥测与停靠状态，发布电量
+    │       └── energy_model.py                              # 结算九块电池和检查能量收支
+    ├── campus_dynamic_obstacles/
+    │   ├── campus_dynamic_obstacles/
+    │   │   └── scenario.py                                  # 解析障碍配置，按密度和种子选取障碍
+    │   ├── scripts/
+    │   │   └── dynamic_obstacle_spawner                     # 在 Gazebo 生成障碍及其碰撞体
+    │   └── src/
+    │       └── dynamic_obstacle_plugin.cpp                  # 控制障碍的固定路线和有界随机运动
+    ├── ugvcar_description/                                  # 地面车模型、传感器和仿真地图资源
+    │   └── urdf/
+    │       └── ugvcar/
+    │           └── ugvcar.urdf.xacro                        # 组装底盘、车轮、激光雷达和驱动插件
+    ├── ugvcar_navigation2/
+    │   ├── config/
+    │   │   └── nav2_params.yaml                             # 规划器、控制器、代价地图和碰撞监控
+    │   ├── scripts/
+    │   │   └── dynamic_obstacle_predictor.py                # 从激光扫描跟踪运动障碍
+    │   ├── src/
+    │   │   ├── dstar_lite.cpp                               # D* Lite 栅格增量搜索
+    │   │   ├── dstar_lite_planner.cpp                       # 将 D* Lite 接入 Nav2 全局规划器
+    │   │   ├── prediction_layer.cpp                         # 将短时预测写入代价地图
+    │   │   └── predictive_collision_critic.cpp              # 按预测碰撞时间给 DWB 候选轨迹评分
+    │   └── behavior_trees/
+    │       └── navigate_to_pose_dynamic_replanning.xml      # 编排动态重规划与恢复
+    ├── ugvcar_navigation2_interfaces/
+    │   └── msg/
+    │       └── DynamicObstacleArray.msg                     # 发布跟踪到的动态障碍列表
+    ├── ugvcar_application/
+    │   └── ugvcar_application/
+    │       └── delivery_task_manager.py                     # 单车的地面配送任务入口
+    ├── uav_description/
+    │   ├── urdf/
+    │   │   └── uav.urdf.xacro                               # 无人机及传感器的 ROS 模型
+    │   └── scripts/
+    │       └── prepare_px4_model.py                         # 为 PX4 Iris 仿真模型安装项目传感器
+    ├── uav_bringup/
+    │   └── launch/
+    │       └── uav_sim.launch.py                            # 独立 UAV 仿真启动入口
+    ├── uav_px4_bringup/
+    │   └── launch/
+    │       └── px4_sitl.launch.py                           # 启动 PX4 SITL 和 DDS 通信
+    ├── uav_navigation/
+    │   └── uav_navigation/
+    │       └── waypoint_navigator.py                        # 搜索航点序列并计算配送楼层高度
+    ├── uav_control/
+    │   ├── config/
+    │   │   └── battery_model.yaml                           # 旋翼、载荷及 UAV 电池模型参数
+    │   └── uav_control/
+    │       ├── flight_action_server.py                      # 执行起飞、飞行和降落动作
+    │       ├── local_cloud_guard.py                         # 在局部体素图上搜索并校验避障航段
+    │       ├── px4_offboard_controller.py                   # 向 PX4 发送 Offboard 设定值
+    │       └── battery_model.py                             # 计算飞行功率并积分电池能量
+    ├── uav_application/
+    │   └── uav_application/
+    │       └── delivery_mission_manager.py                  # 编排纯 UAV 的楼栋投递和返航
+    ├── uav_interfaces/
+    │   ├── action/                                          # 配送和飞往指定位置的 Action 定义
+    │   └── srv/                                             # 能量预检、承载车选择等服务定义
+    ├── cooperative_delivery/
+    │   ├── cooperative_delivery/
+    │   │   ├── ugv_energy_model.py                          # 地面行驶和车载供电模型
+    │   │   └── relay_mission_manager.py                     # 双车接力任务的兼容入口
+    │   └── src/
+    │       └── ugv_uav_docking_plugin.cpp                   # Gazebo 中的物理停靠锁定与解锁
+    ├── cooperative_delivery_interfaces/
+    │   └── action/
+    │       └── ExecuteCooperativeDelivery.action            # 协同订单的请求、反馈及完成结果
+    └── delivery_evaluation/
+        └── delivery_evaluation/
+            ├── experiment_runner.py                         # 批量运行配置好的实验
+            ├── metrics_collector.py                         # 采集路径、时间和能耗指标
+            └── report_generator.py                          # 将实验结果整理成报告
+```
 
 ## 能耗与充电模型
 
