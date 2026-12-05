@@ -77,15 +77,68 @@ ros2 action send_goal /regional_delivery/execute_mission \
 
 `targets`、`target_floors` 和 `payload_masses_kg` 按相同顺序逐件对应。以最终结果的 `success: true` 和 `completed_targets: 2` 判断本例是否完成。运行档、障碍种子和订单参数可用于构造对照实验。[完整启动与日志归档流程](wqi_final/simulation_ws/MANUAL_TEST_GUIDE.md)
 
-## 工作空间与验证
+## 代码分层
 
-| 位置 | 内容 |
-| --- | --- |
-| [campus_regional_delivery](wqi_final/simulation_ws/src/campus_regional_delivery) | 分区场景、协同任务管理、能量约束和桌面控制台 |
-| [campus_dynamic_obstacles](wqi_final/simulation_ws/src/campus_dynamic_obstacles) | 空地动态障碍生成、路线与连续随机运动插件 |
-| [ugvcar_navigation2](wqi_final/simulation_ws/src/ugvcar_navigation2) | UGV 导航、代价地图、动态重规划与预测式局部控制 |
-| [uav_px4_bringup](wqi_final/simulation_ws/src/uav_px4_bringup) · [uav_control](wqi_final/simulation_ws/src/uav_control) | PX4 SITL 与 ROS 2 Offboard、飞行控制、停靠及电池模型 |
-| [docs](wqi_final/docs) | 场景坐标审计、系统设计与实验记录 |
+| 层 | 负责的工作 | 主要代码 |
+| --- | --- | --- |
+| 交互与接口 | 将控制台填写的多件订单展开为 Action 请求，启动场景并订阅任务进度、电量和载具状态。 | [控制台配置](wqi_final/simulation_ws/src/campus_regional_delivery/campus_regional_delivery/dashboard_config.py) · [协同配送 Action](wqi_final/simulation_ws/src/cooperative_delivery_interfaces/action/ExecuteCooperativeDelivery.action) |
+| 协同任务 | 按区域和 UAV 载荷分批，调度总站车、区域车和 UAV，组织地面运输、停靠交接、楼层投递与返航。 | [区域任务管理器](wqi_final/simulation_ws/src/campus_regional_delivery/campus_regional_delivery/mission_manager.py) · [分区与订单规则](wqi_final/simulation_ws/src/campus_regional_delivery/campus_regional_delivery/layout.py) |
+| 地面导航 | 生成全局路径和局部速度指令，维护道路禁行图层、激光障碍层与近场碰撞保护。 | [ugvcar_navigation2](wqi_final/simulation_ws/src/ugvcar_navigation2) |
+| 空中导航与飞控 | 选择航点和楼层目标，用点云校验并修正局部航段。ROS 2 将设定值经 Offboard 发给 PX4 SITL，由 PX4 执行飞控。 | [uav_navigation](wqi_final/simulation_ws/src/uav_navigation) · [uav_control](wqi_final/simulation_ws/src/uav_control) · [uav_px4_bringup](wqi_final/simulation_ws/src/uav_px4_bringup) |
+| 能量管理 | 根据里程计和载荷结算电量，检查整单预算及各次出发余量，按停靠状态和供电储备控制充电。 | [区域能量管理器](wqi_final/simulation_ws/src/campus_regional_delivery/campus_regional_delivery/energy_manager.py) · [任务能量准入](wqi_final/simulation_ws/src/campus_regional_delivery/campus_regional_delivery/energy_mission.py) |
+| 场景与实验 | 装配 Gazebo 校园、传感器、车辆与动态障碍，并记录实验指标。 | [区域启动文件](wqi_final/simulation_ws/src/campus_regional_delivery/launch/regional_campus.launch.py) · [动态障碍](wqi_final/simulation_ws/src/campus_dynamic_obstacles) · [实验评估](wqi_final/simulation_ws/src/delivery_evaluation) |
+
+## 能耗与充电模型
+
+**UAV** 的水平推进功率基于 Zeng 等人的旋翼模型，包含桨叶型阻功率、诱导功率和机身寄生阻力功率。代码引入 Dai 等人的动态推重比修正，让水平速度与加速度影响诱导功率。垂直推进参考 Gong 等人的多旋翼模型，根据垂直速度、加速度和阻力估计推力。项目按下式叠加水平功率和垂直功率，扣除重复计入的悬停功率，再加入机载设备负载。[Zeng 等](https://arxiv.org/abs/1804.02238) · [Dai 等](https://arxiv.org/abs/2202.08486) · [Gong 等](https://arxiv.org/abs/2209.04128) · [UAV 模型代码](wqi_final/simulation_ws/src/uav_control/uav_control/battery_model.py)
+
+```math
+\begin{aligned}
+P_h &= P_0\left(1+\frac{3V^2}{U_{\mathrm{tip}}^2}\right)
+  + P_i\kappa\sqrt{\sqrt{\kappa^2+\frac{V^4}{4v_0^4}}-\frac{V^2}{2v_0^2}}
+  + \tfrac12\rho d_0 s A V^3 \\
+T &= \max\!\left(0.05mg,\,mg+ma_z+\tfrac12\rho S_z v_z|v_z|\right) \\
+P_v &= P_0 + (1+k)\frac{T}{2}
+      \left(v_z+\sqrt{v_z^2+\frac{2T}{\rho A}}\right)
+\end{aligned}
+```
+
+这里 $V$ 和 $v_z$ 分别为水平速度和垂直速度，$a_z$ 为垂直加速度，$A$ 为总旋翼盘面积，$m$ 为含载荷的飞行总质量，$\kappa$ 为动态推重比。$P_0$ 与 $P_i$ 分别为悬停的桨叶型阻功率与诱导功率，$P_{\mathrm{hover}}=P_0+P_i$，$v_0$ 为悬停诱导速度。
+
+```math
+P_{\mathrm{UAV}} =
+\frac{\max(0.2 P_{\mathrm{hover}},\,P_h+P_v-P_{\mathrm{hover}})+P_{\mathrm{aux}}}
+     {\eta_{\mathrm{discharge}}}
+```
+
+其中 $P_h$、$P_v$ 分别为水平和垂直推进功率，$P_{\mathrm{aux}}$ 包含计算机、雷达、相机和通信负载。载荷进入飞行总质量计算。
+
+**UGV** 采用平地行驶功率模型，计算滚动阻力、空气阻力、正向加速所需功率，以及待机、线速度和转向损耗。质量 $m$ 包含车体与货物，载机时还包含 UAV 及机上货物。$v$ 和 $\omega$ 分别是线速度和角速度，$a_\parallel$ 是沿行驶方向的加速度。[UGV 模型代码](wqi_final/simulation_ws/src/cooperative_delivery/cooperative_delivery/ugv_energy_model.py)
+
+```math
+P_{\mathrm{drive}} =
+P_{\mathrm{idle}} + k_v|v| + k_\omega|\omega|
++ \frac{C_{\mathrm{rr}}mg|v| + \tfrac12\rho C_{\mathrm{DA}}|v|^3
+       + \max(0,\,ma_\parallel|v|)}
+       {\eta_{\mathrm{drive}}}
+```
+
+**九电池结算。** 协同模式分别跟踪 UAV 电池和四辆 UGV 各自的驱动、充电电池。每步按仿真时间积分，耗电量为 $P\Delta t/3600$，其中功率以 W 计，时间以秒计，结果为 Wh。实际停靠锁定后，供电车按传输效率结算充电输入功率和转换器待机耗电，UAV 侧按充电效率和停靠待机功率结算净入电。充电受目标电量和供电车储备限制。比较同一个任务窗口的净能耗时，取该窗口开始与结束时的全部电池能量总和之差。[完整公式与数值核对](wqi_final/docs/energy_random_verification.md) · [九电池结算代码](wqi_final/simulation_ws/src/campus_regional_delivery/campus_regional_delivery/energy_model.py)
+
+## 路径规划与避障
+
+### UGV 地面导航
+
+- **静态对照。** Nav2 使用 SmacPlanner2D 在二维代价地图上生成路径，由 Regulated Pure Pursuit 跟踪。道路禁行掩膜限定可通行区域。[Nav2 参数](wqi_final/simulation_ws/src/ugvcar_navigation2/config/nav2_params.yaml)
+- **动态全局规划。** 启用动态障碍后使用 **D\* Lite**。规划器复用已计算的栅格代价，在观测或地图更新时增量修复路径。代价地图结合占据图、道路约束、实时激光和短时动态占用。[D\* Lite 论文](https://idm-lab.org/bib/abstracts/Koen02e.html) · [全局规划实现](wqi_final/simulation_ws/src/ugvcar_navigation2/src/dstar_lite_planner.cpp)
+- **动态局部避障。** 激光点簇用于估计障碍位置、速度和半径。DWB 采样可执行的线速度和角速度，以预测碰撞时间（TTC）、净空和路径推进情况评价候选轨迹。项目借鉴 Missura 与 Bennewitz 的预测式 DWA，并用运动圆近似障碍。近场减速和停车由独立的 Collision Monitor 处理。[预测式 DWA 论文](https://hrl.uni-bonn.de/papers/icra19missura.pdf) · [碰撞评分实现](wqi_final/simulation_ws/src/ugvcar_navigation2/src/predictive_collision_critic.cpp)
+
+### UAV 空中导航
+
+- **航线规划。** 协同运输沿总站与区域停靠点之间经过净空校验的走廊飞行。纯 UAV 模式把楼栋配送点和建筑外侧绕行点连接成航点图，根据膨胀后的建筑轮廓筛选可用边，再用 **Dijkstra** 选取航点序列。[航点图生成](wqi_final/simulation_ws/src/campus_regional_delivery/campus_regional_delivery/solo_flight.py) · [航点搜索](wqi_final/simulation_ws/src/uav_navigation/uav_navigation/waypoint_navigator.py)
+- **三维局部避障。** 启用动态避障后，处理机载 3D 雷达点云，在局部 26 邻接体素图上用 SciPy 的 **Dijkstra** 搜索，结合 KD-tree 检查净空。航段经过简化和逐段校验后，才转成 PX4 Offboard 设定值。找不到安全航段时请求悬停，等新观测后再规划。[点云与体素搜索实现](wqi_final/simulation_ws/src/uav_control/uav_control/local_cloud_guard.py) · [空地动态避障说明](wqi_final/docs/regional_dynamic_obstacles.md)
+
+## 验证与日志
 
 在 `simulation_ws` 中运行 `bash ./test_workspace.sh` 可执行工作空间测试。此前全工作区回归汇总 1,060 项，0 错误、0 失败、46 项跳过。校园 v2 的验收记录包含最高难度、能量约束开启条件下的完整协同配送样例。
 
