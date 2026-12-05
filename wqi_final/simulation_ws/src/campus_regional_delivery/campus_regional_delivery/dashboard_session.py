@@ -139,7 +139,8 @@ class DashboardSession(Node):
                     and self.vehicle("uav") is not None and self.samples.get("uav_state") == "LANDED")
         return True
 
-    def start(self, mode, density, seed, settings, gazebo, rviz, profile="fast_test"):
+    def start(self, mode, density, seed, settings, gazebo, rviz, profile="fast_test", *,
+              visualize_sensor_rays=False):
         if self.process is not None:
             raise RuntimeError("请先关闭本轮场景。")
         uri = urlparse(os.environ.get("GAZEBO_MASTER_URI") or "http://localhost:11345")
@@ -161,7 +162,8 @@ class DashboardSession(Node):
         self.run_dir.mkdir(parents=True)
         energy_file = self.run_dir / "energy.yaml"
         energy_file.write_text(yaml.safe_dump(settings, allow_unicode=True), encoding="utf-8")
-        command = scene_command(mode, density, seed, energy_file, gazebo, rviz, profile)
+        command = scene_command(mode, density, seed, energy_file, gazebo, rviz, profile,
+                                visualize_sensor_rays=visualize_sensor_rays)
         (self.run_dir / "launch.json").write_text(json.dumps(command, indent=2) + "\n", encoding="utf-8")
         ros_logs = self.run_dir / "ros_logs"
         ros_logs.mkdir()

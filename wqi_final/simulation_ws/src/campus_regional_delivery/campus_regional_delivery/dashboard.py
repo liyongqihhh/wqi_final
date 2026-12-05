@@ -283,10 +283,14 @@ class Dashboard(QMainWindow):
         viewers = QHBoxLayout()
         self.gazebo = QCheckBox("Gazebo")
         self.rviz = QCheckBox("RViz")
+        self.sensor_rays = QCheckBox("显示激光雷达射线")
+        self.sensor_rays.setToolTip("在启动场景前勾选，在 Gazebo 中显示扫描射线。")
         self.gazebo.setChecked(True)
         self.rviz.setChecked(True)
+        self.gazebo.toggled.connect(self.refresh)
         viewers.addWidget(self.gazebo)
         viewers.addWidget(self.rviz)
+        viewers.addWidget(self.sensor_rays)
         viewers.addStretch()
         content.addLayout(viewers)
         return widget
@@ -477,7 +481,8 @@ class Dashboard(QMainWindow):
                                     {key: field.value() for key, field in self.drive_soc.items()},
                                     {key: field.value() for key, field in self.charge_soc.items()})
             self.session.start(self.mode(), self.density.currentData(), self.seed.value(), energy,
-                               self.gazebo.isChecked(), self.rviz.isChecked(), self.profile.currentData())
+                               self.gazebo.isChecked(), self.rviz.isChecked(), self.profile.currentData(),
+                               visualize_sensor_rays=self.sensor_rays.isChecked())
         except (OSError, RuntimeError, ValueError) as error:
             self.input_error = str(error)
         self.refresh()
@@ -557,6 +562,7 @@ class Dashboard(QMainWindow):
         self.logs_button.setEnabled(session.run_dir is not None)
         for widget in (*self.modes.values(), self.density, self.seed, self.profile, self.gazebo, self.rviz):
             widget.setEnabled(not scene_open)
+        self.sensor_rays.setEnabled(not scene_open and self.gazebo.isChecked())
         self.sync_energy_controls(scene_open)
         self.orders.setEnabled(not session.busy)
         self.add_button.setEnabled(not session.busy and self.orders.rowCount() < MAX_ORDERS)

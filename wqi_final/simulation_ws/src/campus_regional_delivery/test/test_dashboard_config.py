@@ -44,7 +44,15 @@ def test_scene_uses_selected_density_and_independent_initial_packs(tmp_path):
     assert settings["initial_charging_soc"]["ugv_03"] == 0
     args = scene_command("uav_only", "extreme", 42, tmp_path / "energy.yaml", True, False)
     assert {"obstacle_density:=extreme", "delivery_mode:=uav_only", "enable_dynamic_obstacles:=true",
-            "obstacle_motion:=random", "gui:=true", "rviz:=false"}.issubset(args)
+            "obstacle_motion:=random", "gui:=true", "rviz:=false",
+            "visualize_sensor_rays:=false"}.issubset(args)
+
+
+@pytest.mark.parametrize(("gazebo", "expected"), [(True, "true"), (False, "false")])
+def test_scene_shows_lidar_rays_only_with_gazebo(tmp_path, gazebo, expected):
+    args = scene_command("cooperative", "none", 42, tmp_path / "energy.yaml", gazebo, False,
+                         visualize_sensor_rays=True)
+    assert f"visualize_sensor_rays:={expected}" in args
 
 
 def test_solo_waypoints_reach_every_regional_building(tmp_path):

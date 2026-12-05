@@ -51,10 +51,12 @@ def initial_energy(defaults, uav, drive, charging):
                 initial_charging_soc={name: charging[name] / 100 for name in NAMESPACES})
 
 
-def scene_command(mode, density, seed, energy_file, gazebo, rviz, profile="fast_test"):
+def scene_command(mode, density, seed, energy_file, gazebo, rviz, profile="fast_test", *,
+                  visualize_sensor_rays=False):
     return ["ros2", "launch", "campus_regional_delivery", "regional_campus.launch.py",
             f"delivery_mode:={mode}", f"obstacle_density:={density}", f"obstacle_seed:={seed}",
             f"enable_dynamic_obstacles:={str(density != 'none').lower()}", "obstacle_motion:=random",
             "enable_energy_constraints:=true", "pause_on_failed_test:=false", f"energy_file:={energy_file}",
             f"execution_profile:={profile}",
-            f"gui:={str(gazebo).lower()}", f"rviz:={str(rviz).lower()}", "rviz_render_driver:=hardware"]
+            f"gui:={str(gazebo).lower()}", f"rviz:={str(rviz).lower()}", "rviz_render_driver:=hardware",
+            f"visualize_sensor_rays:={str(gazebo and visualize_sensor_rays).lower()}"]
